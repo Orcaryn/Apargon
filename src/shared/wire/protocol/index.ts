@@ -18,7 +18,7 @@ export type Yes = { pappHash: string; code: Record<string, string> };
 export type PappConfig = { papp: string; permissions: Permissions; yes: Yes | null; own: string; proxy: string | null; relays: Relay[]; requestFd: number; replyFd: number; muxFd: number | null; bounds: Rectangle | null; menu: MenuState; programsHere: boolean };
 export type TrayItem = { separator: true } | { label: string; id: string; checked?: boolean; radio?: boolean } | { label: string; submenu: TrayItem[] };
 // Raw pixels, decoded and sized in the papp process: the trampoline, which has network, decodes no image a .papp file sends.
-export type TrayIcon = { width: number; height: number; pixels: string };
+export type TrayIcon = { width: number; height: number; pixels: string; template: boolean };
 export type PappTray = { title: string | null; items: TrayItem[]; icon: TrayIcon | null; click: boolean };
 // data: a stream's id.
 export type SavedFile = { name: string; data: string };

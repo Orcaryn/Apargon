@@ -45,12 +45,15 @@ export function trayFor(papp: string, tell: Tell<TrampolineEvents>) {
 }
 
 // Counted, never decoded: the pixels must fill the size they claim, and no more.
-function iconFromPixels({ width, height, pixels }: TrayIcon) {
+function iconFromPixels({ width, height, pixels, template }: TrayIcon) {
   const bytes = Buffer.from(pixels, 'base64');
 
   if (![width, height].every(side => Number.isInteger(side) && side >= 1 && side <= ICON_SIDE) || bytes.length !== width * height * 4) {
     throw new Error(`a tray icon is at most ${ICON_SIDE} × ${ICON_SIDE} pixels, 4 bytes each`);
   }
 
-  return nativeImage.createFromBitmap(bytes, { width, height, scaleFactor: 2 });
+  const image = nativeImage.createFromBitmap(bytes, { width, height, scaleFactor: 2 });
+  image.setTemplateImage(template);
+
+  return image;
 }

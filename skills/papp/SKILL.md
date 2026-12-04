@@ -151,8 +151,9 @@ declare const papp: {
   // a menu-bar icon with a title of up to 24 characters, and items of your own above Show and Quit
   // null removes the icon; with papp-use background, or with items, the icon stays and only the title goes
   // icon: PNG or JPEG bytes, or a data: URL of one, shown 16 high; null is Apargon's
+  // template: true for an icon of black and clear pixels, which macOS recolors to suit a light or dark menu bar
   // click: true sends a click on the icon to onTrayClick instead of opening the menu, which a right-click still opens (macOS and Windows; Linux opens the menu)
-  tray(title: string | null, items?: TrayItem[], options?: { icon?: string | Bytes | null; click?: boolean }): Promise<void>;
+  tray(title: string | null, items?: TrayItem[], options?: { icon?: string | Bytes | null; template?: boolean; click?: boolean }): Promise<void>;
   // the clicked tray item's id; returns a stop function
   onTray(callback: (id: string) => void): () => void;
   // a click on the icon, with where the icon is, for a window under it: papp.window({ bounds: { x: icon.x, y: icon.y + icon.height }, visible: true })

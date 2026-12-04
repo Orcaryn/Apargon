@@ -16,8 +16,8 @@ const IMAGE_TYPES: Record<string, string> = {
   '.webp': 'image/webp',
 };
 
-// Draws the .papp file's favicon as its icon whenever it changes. Returns the icon as last drawn, which notifications show. marked: with Apargon's badge, unless papp-window says mark=no.
-export function followFavicon(win: BrowserWindow, madeHere: boolean, marked: boolean) {
+// Draws the .papp file's favicon as its icon whenever it changes; with no favicon, images/no-favicon.svg, so it does not show Apargon's own icon. Returns the icon as last drawn, which notifications show. marked: with Apargon's badge, unless papp-window says mark=no.
+export function followFavicon(win: BrowserWindow, marked: boolean) {
   let faviconUrls: string[] = [];
   let drawn: NativeImage | null = null;
 
@@ -31,15 +31,24 @@ export function followFavicon(win: BrowserWindow, madeHere: boolean, marked: boo
       return;
     }
 
-    const icon = await drawIcon(favicons, marked);
+    drawn = await drawIcon(favicons, marked, marked);
+    PAPP_PLATFORM.showIcon(win, drawn);
+  };
 
-    // None decoded: the icon as last drawn stays.
-    if (icon === null) {
+  // Chromium sends a favicon's URL just after the load ends, so it can arrive while this draws: the favicon wins.
+  const drawNoFavicon = async () => {
+    if (faviconUrls.length > 0) {
+      return;
+    }
+
+    const icon = await drawIcon([`data:image/svg+xml;base64,${fs.readFileSync(path.join(app.getAppPath(), 'src/papp/icon/images/no-favicon.svg')).toString('base64')}`], marked, false);
+
+    if (faviconUrls.length > 0) {
       return;
     }
 
     drawn = icon;
-    PAPP_PLATFORM.showIcon(win, drawn, madeHere);
+    PAPP_PLATFORM.showIcon(win, drawn);
   };
 
   win.webContents.on('page-favicon-updated', (_event, urls) => {
@@ -47,6 +56,7 @@ export function followFavicon(win: BrowserWindow, madeHere: boolean, marked: boo
     drawFavicons().catch(() => undefined);
   });
   win.webContents.on('did-start-loading', () => drawFavicons().catch(() => undefined));
+  win.webContents.on('did-finish-load', () => drawNoFavicon().catch(() => undefined));
 
   return () => drawn;
 }
@@ -89,7 +99,7 @@ async function readFavicon(win: BrowserWindow, url: string) {
   return type !== undefined && fs.statSync(file).size <= MAX_FAVICON_BYTES ? `data:${type};base64,${fs.readFileSync(file).toString('base64')}` : undefined;
 }
 
-async function drawIcon(favicons: string[], marked: boolean) {
+async function drawIcon(favicons: string[], marked: boolean, onTile: boolean) {
   const html = fs.readFileSync(path.join(app.getAppPath(), 'src/papp/icon/html/icon.html')).toString('base64');
   const badge = marked ? `data:image/svg+xml;base64,${fs.readFileSync(path.join(app.getAppPath(), 'src/papp/icon/images/badge.svg')).toString('base64')}` : null;
   // Not the .papp file's session, so not one of its windows.
@@ -97,9 +107,9 @@ async function drawIcon(favicons: string[], marked: boolean) {
 
   try {
     await win.loadURL(`data:text/html;base64,${html}`);
-    const png: string | null = await win.webContents.executeJavaScript(`paint(${JSON.stringify(favicons)}, ${JSON.stringify(badge)})`);
+    const png: string = await win.webContents.executeJavaScript(`paint(${JSON.stringify(favicons)}, ${JSON.stringify(badge)}, ${onTile})`);
 
-    return png === null ? null : nativeImage.createFromDataURL(png);
+    return nativeImage.createFromDataURL(png);
   } finally {
     win.destroy();
   }

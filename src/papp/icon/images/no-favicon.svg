@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="824" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="0" y1="252" x2="0" y2="772">
+      <stop stop-color="#FFB040"/>
+      <stop offset="1" stop-color="#FF4F00"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="188" fill="#1C1C20"/>
+  <rect x="328" y="328" width="368" height="368" rx="72" fill="none" stroke="url(#ring)" stroke-width="48" transform="rotate(45 512 512)"/>
+</svg>

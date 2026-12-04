@@ -68,7 +68,7 @@ export async function startPapp({ papp, permissions, yes, own, proxy, bounds, me
   const pappSession = createPappSession(papp, permissions, yes, canChange);
   const menus = installMenu(papp, describe(permissions), menu);
   const windows = openWindows(papp, permissions, pappSession, bounds);
-  const pappIcon = followFavicon(windows.main, true, permissions.window?.mark ?? true);
+  const pappIcon = followFavicon(windows.main, permissions.window?.mark ?? true);
   // A global shortcut brings the .papp file forward and tells each of its windows.
   const pickShortcuts = registerShortcuts(permissions, keys => {
     windows.toFront();

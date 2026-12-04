@@ -4,12 +4,12 @@
 <title>Apargon icon</title>
 <script>
   // The sharpest favicon: an SVG, else the one with the most pixels. One that does not decode is left out.
-  // With a badge, on a white rounded square with the badge at the top right; without, papp-window mark=no, the favicon alone, nearly edge to edge.
-  async function paint(faviconUrls, badgeUrl) {
+  // onTile: on a white rounded square; else nearly edge to edge, for papp-window mark=no or an icon that is its own tile. The badge, if any, at the top right.
+  async function paint(faviconUrls, badgeUrl, onTile) {
     const favicons = (await Promise.all(faviconUrls.map(url => load(url).catch(() => null)))).filter(image => image !== null);
 
     if (favicons.length === 0) {
-      return null;
+      throw new Error('No favicon decodes.');
     }
 
     const pixels = image => (image.src.startsWith('data:image/svg+xml') ? Infinity : image.naturalWidth * image.naturalHeight);
@@ -19,14 +19,14 @@
     const g = canvas.getContext('2d');
     g.imageSmoothingQuality = 'high';
 
-    if (badgeUrl !== null) {
+    if (onTile) {
       g.beginPath();
       g.roundRect(100, 100, 824, 824, 188);
       g.fillStyle = '#fff';
       g.fill();
     }
 
-    const scale = (badgeUrl === null ? 824 : 600) / Math.max(favicon.naturalWidth, favicon.naturalHeight);
+    const scale = (onTile ? 600 : 824) / Math.max(favicon.naturalWidth, favicon.naturalHeight);
     const [w, h] = [favicon.naturalWidth * scale, favicon.naturalHeight * scale];
     g.drawImage(favicon, 512 - w / 2, 512 - h / 2, w, h);
 

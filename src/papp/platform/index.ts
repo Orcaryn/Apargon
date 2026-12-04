@@ -8,7 +8,7 @@ export type PappPlatform = {
   beforeReady?(papp: string): void;
   pin?(win: BrowserWindow, papp: string): void;
   appMenu: boolean;
-  showIcon(win: BrowserWindow, icon: NativeImage, madeHere: boolean): void;
+  showIcon(win: BrowserWindow, icon: NativeImage): void;
   processGroups: boolean;
   // A child keeps every open fd that is not close-on-exec, the papp process's pipes to the trampoline included.
   programsInheritFds: boolean;

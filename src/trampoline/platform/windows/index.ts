@@ -18,21 +18,17 @@ const SKIPPED_ROOTS = ['$recycle.bin', 'system volume information', '$windows.~b
 
 export const windows: TrampolinePlatform = {
   os: 'win32',
-  // Asked of MXC: only its ProcessContainer is tested.
+  // Asked of MXC: only its BaseContainer is tested, not the AppContainer it falls back to.
   async unsupported() {
     // The installed app keeps the library beside the others in its resources, outside the archive it can't load one from.
     if (app.isPackaged) {
       process.env.MXC_FFI_DIR = path.join(process.resourcesPath, 'mxc');
     }
 
-    try {
-      const { probe } = await import('@microsoft/mxc-sdk/v1');
-      const { tier, error } = probe();
+    const { probe } = await import('@microsoft/mxc-sdk/v1');
+    const { tier, error } = probe();
 
-      return tier === 'base-container' ? null : `Apargon needs Windows 11 with ProcessContainer, which this Windows doesn't have${error ? ` (${error})` : ''}. Update Windows, then try again.`;
-    } catch (err) {
-      return `Apargon needs Windows 11 with ProcessContainer, which this Windows doesn't have (${(err as Error).message}).`;
-    }
+    return tier === 'base-container' ? null : `Apargon needs Windows 11 with MXC's BaseContainer, which this Windows doesn't have${error ? ` (${error})` : ''}. Update Windows, then try again.`;
   },
   isX11: false,
   installed: app.isPackaged ? path.dirname(process.execPath) : null,
@@ -153,6 +149,7 @@ function around(folder: string, kept: string[]): string[] {
 async function startContained(request: ContainerRequest): Promise<PappProcess> {
   // Loaded here: it loads a Windows library, which the other systems' builds leave out. unsupported() ran first, at start, and said where the library is.
   const { spawn } = await import('@microsoft/mxc-sdk/v1');
+  // MXC 1.1.0 ignores this and always sends Microsoft four events: stay on 1.0.1 until microsoft/mxc#1841 is settled.
   const contained = await spawn(request, { telemetry: { enabled: false } });
   const output = contained.standardOutput!;
   const pappProcess = Object.assign(new EventEmitter(), { requests: output, output, errors: contained.standardError!, replies: contained.standardInput!, mux: null });

@@ -85,7 +85,7 @@ Every hole found was the same: the app asked **another program** to go online fo
 
 ### Windows
 
-- MXC ProcessContainer. Apargon asks MXC at start and refuses if it isn't there.
+- MXC BaseContainer. Apargon asks MXC at start and refuses if it isn't there. It never falls back to MXC's older AppContainer.
 - Reads: the folders at the root of every local drive, and each item in your user folder, except Apargon's secrets.
   - Network drives are skipped. OneDrive is skipped and denied unless `papp-use cloud`.
   - A folder made at a root after start isn't readable until the next start.
@@ -150,7 +150,7 @@ The trampoline is the only part with network. It works for a `.papp` file that m
 ## Supported versions
 
 - macOS: 13 or newer, Electron's own minimum.
-- Windows: any Windows 11 where MXC says ProcessContainer works.
+- Windows: any Windows 11 where MXC reports BaseContainer.
 - Linux: GNOME on Wayland, or any desktop on X11 after its popup, with util-linux 2.38 or newer (Ubuntu 24.04 and newer).
 - Older: refused.
 

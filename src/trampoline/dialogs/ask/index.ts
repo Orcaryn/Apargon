@@ -29,6 +29,8 @@ export async function ask(file: string, content: object) {
   // Above a .papp file's on-top window, which sits at the floating level and could paint other lines over these.
   win.setAlwaysOnTop(true, 'modal-panel');
   win.show();
+  // A click already on its way when the window showed lands on a disabled button.
+  void win.webContents.executeJavaScript('setTimeout(() => (allow.disabled = false), 500)');
 
   return new Promise<'allow' | 'trust' | null>(resolve => {
     win.webContents.on('did-navigate-in-page', (_event, url) => {

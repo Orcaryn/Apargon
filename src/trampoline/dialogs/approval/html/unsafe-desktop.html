@@ -79,6 +79,9 @@
     background: var(--ink);
     color: var(--surface);
   }
+  button:disabled {
+    opacity: 0.35;
+  }
   button:active {
     filter: brightness(0.92);
   }
@@ -94,7 +97,7 @@
 </main>
 <footer>
   <button id="deny">Cancel</button>
-  <button id="allow">Open anyway</button>
+  <button id="allow" disabled>Open anyway</button>
 </footer>
 
 <script>

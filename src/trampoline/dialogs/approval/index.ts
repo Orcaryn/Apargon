@@ -62,6 +62,8 @@ export async function approve(file: string): Promise<Approved | null> {
     : 'This file changed since you said yes. It asks for the same things.';
   const downloadAddress = TRAMPOLINE_PLATFORM.downloadAddress(papp);
   const site = downloadAddress === null ? null : (URL.parse(downloadAddress)?.hostname ?? '');
+  // New lines first under each heading: a list shows six rows and scrolls the rest.
+  const headings = lines.map(line => line.heading);
   const popup = {
     name: path.basename(papp),
     folder: (path.dirname(papp) + path.sep).replace(HOME + path.sep, `~${path.sep}`),
@@ -69,7 +71,9 @@ export async function approve(file: string): Promise<Approved | null> {
     downloaded: site !== null,
     changed,
     sameId: sameId.map(other => ({ name: path.basename(other), detail: other.startsWith(HOME + path.sep) ? `~${other.slice(HOME.length)}` : other })),
-    lines: lines.map((line, i) => ({ ...line, isNew: !linesBefore.includes(linesNow[i]) })),
+    lines: lines
+      .map((line, i) => ({ ...line, isNew: !linesBefore.includes(linesNow[i]) }))
+      .sort((a, b) => headings.indexOf(a.heading) - headings.indexOf(b.heading) || Number(b.isNew) - Number(a.isNew)),
     tags: permissions.tags,
   };
   const answer = TEST_ALLOW ? 'allow' : await ask(path.join(app.getAppPath(), 'src/trampoline/dialogs/approval/html/popup.html'), popup);

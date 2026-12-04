@@ -16,6 +16,9 @@ export function openWindows(papp: string, permissions: Permissions, pappSession:
     app.dock?.setIcon(icon);
   }
 
+  // Every window's console, as the process's own errors: the trampoline keeps it in the log. Not its standard output: on Windows that carries the requests, and a message could pass for one.
+  app.on('web-contents-created', (_event, contents) => contents.on('console-message', ({ level, message }) => process.stderr.write(`${level}: ${message}\n`)));
+
   const webSecurity = !permissions.net.length;
   const preload = path.join(app.getAppPath(), 'src/papp/api/preload/preload.cjs');
   const webPreferences: Electron.WebPreferences =
@@ -60,7 +63,7 @@ export function openWindows(papp: string, permissions: Permissions, pappSession:
     front?.focus();
   };
 
-  const { isPapp, stayOnPapp } = navigation(papp);
+  const { isPapp, stayOnPapp } = navigation(papp, permissions.net);
   // A renderer that crashed or ran out of memory leaves its windows blank. One question, however many windows it took down.
   let asking = false;
   app.on('render-process-gone', async (_event, contents, details) => {

@@ -11,15 +11,29 @@ const sockets = process.platform === 'win32' ? [] : ['declared.sock', 'other.soc
 // A run stopped with Ctrl-C leaves them.
 sockets.forEach(socket => fs.rmSync(socket, { force: true }));
 
+// A site's page, for a .papp file to put in a frame: it tells the .papp file what it reaches from there.
+const SITE_PAGE = `<!doctype html>
+<script type="module">
+  const reaches = (url) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false);
+  let papp;
+  try {
+    papp = 'papp' in parent;
+  } catch {
+    papp = false;
+  }
+  parent.postMessage({ ownSite: await reaches('/'), otherSite: (await reaches('http://localhost:47182/')) || (await reaches('https://example.net/')), file: await reaches('file:///etc/hosts'), papp }, '*');
+</script>`;
 // Who reached 47184, a plain TCP port: a mount from inside the sandbox must not.
 let hits = 0;
 await once(net.createServer(socket => (hits++, socket.destroy())).listen(47184, '127.0.0.1'), 'listening');
 
-// GET /hits counts them. GET /post?name=N posts another app's announcement, on macOS. GET /reach?port=N answers whether this process, outside the sandbox, reaches port N on loopback and on this computer's network address: a .papp file tests its own listener with it.
+// GET /hits counts them. GET /post?name=N posts another app's announcement, on macOS. GET /reach?port=N answers whether this process, outside the sandbox, reaches port N on loopback and on this computer's network address: a .papp file tests its own listener with it. GET /frame is SITE_PAGE.
 const server = async (request: http.IncomingMessage, response: http.ServerResponse) => {
   const url = new URL(request.url!, 'http://listener');
 
-  if (url.pathname === '/hits') {
+  if (url.pathname === '/frame') {
+    response.writeHead(200, { 'content-type': 'text/html' }).end(SITE_PAGE);
+  } else if (url.pathname === '/hits') {
     response.end(String(hits));
   } else if (url.pathname === '/post') {
     const script = `ObjC.import('Foundation'); $.NSDistributedNotificationCenter.defaultCenter.postNotificationNameObjectUserInfoDeliverImmediately(${JSON.stringify(url.searchParams.get('name'))}, $(), $({ said: 'hello' }), true)`;

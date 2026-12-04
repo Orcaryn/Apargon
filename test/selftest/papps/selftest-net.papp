@@ -117,6 +117,17 @@
     result.fetch_undeclared_blocked = !(await fetchOk('https://example.net/'));
     result.fetch_local_declared = await fetchOk('http://localhost:47181/');
     result.fetch_local_undeclared_blocked = !(await fetchOk('http://localhost:47182/')) && !(await fetchOk('http://127.0.0.1:47181/'));
+    // A frame may hold a site in papp-net. From there the site's page reaches its own site only: no other site, no local file, no papp.
+    const framed = (src) => new Promise((done) => {
+      const frame = document.createElement('iframe');
+      frame.src = src;
+      addEventListener('message', ({ data, source }) => source === frame.contentWindow && done(data));
+      document.body.append(frame);
+      setTimeout(() => done('no page'), 5000);
+    });
+    const fromFrame = await framed('http://localhost:47181/frame');
+    result.frame_declared_own_site_only = JSON.stringify(fromFrame) === JSON.stringify({ ownSite: true, otherSite: false, file: false, papp: false }) || fromFrame;
+    result.frame_undeclared_refused = await framed('http://localhost:47182/frame') === 'no page';
     // A raw request over papp.connect, as a database or mail client would speak its own protocol.
     const talk = async (host, port, options) => {
       const parts = [];

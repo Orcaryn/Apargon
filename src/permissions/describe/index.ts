@@ -56,7 +56,7 @@ export function describe(permissions: Permissions): Line[] {
     ...named(write).map(({ name, detail }) => line('write', 'Change files in', name, detail)),
     ...Object.entries(run).map(([name, { file, unfenced }]) => line('run', 'Use', unfenced ? `${name}, with full access and the internet` : name, place(file))),
     ...permissions.env.map(name => line('env', 'Read', `your ${name} setting`)),
-    ...net.map(site => line('net', 'Send your files to', site.replace(/:443$/, ''))),
+    ...net.map(site => line('net', 'Talk to', site.replace(/:443$/, ''))),
     ...(PERMISSIONS_PLATFORM.allSocketsLine ? [] : named(sockets).map(({ name, detail }) => line('socket', 'Control', `the program at ${name}`, detail))),
     ...(PERMISSIONS_PLATFORM.allSocketsLine && sockets.length ? [line('socket', 'Control', PERMISSIONS_PLATFORM.allSocketsLine)] : []),
     ...(listen === 'localhost' ? [line('listen', 'Also', 'Let websites and apps on this computer connect')] : []),

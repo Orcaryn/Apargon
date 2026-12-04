@@ -35,7 +35,7 @@ Every hole found was the same: the app asked **another program** to go online fo
 - `papp-run unfenced` runs the program's real file, past any link, with full access to the computer and the internet. A program the `.papp` file could change is refused, and so is a write to a pick in the program's folder.
 - `papp-system` turns off the sandbox and gives the `.papp` file full access to the computer and the internet (it skips the proxy and the offline check).
 - Nothing is passed to another app without a tag. A link opens only to a site in `papp-net`.
-- The window never shows a web page, in a frame either.
+- The window itself never shows a web page. A frame may show a site in `papp-net`: that site's page gets no `papp` and reaches no other site.
 
 ## The sandbox
 
@@ -109,8 +109,9 @@ The trampoline is the only part with network. It works for a `.papp` file that m
 
 - It writes only where you picked, until the `.papp` file closes, or where the tags allow.
 - It checks the file it opened, not just the name: no links, a plain file, still in the folder you picked.
-- It keeps approvals and secrets in its own data. No `.papp` file may write there, or read the secrets. Secrets are encrypted with Electron's `safeStorage`: your system's secure store, or on Linux without one, a fixed key.
+- It keeps approvals and secrets in its own data, and each `.papp` file's log in `~/.apargon/log`. No `.papp` file may write to either, or read the secrets. Secrets are encrypted with Electron's `safeStorage`: your system's secure store, or on Linux without one, a fixed key.
 - It keeps approval popups above every `.papp` window, even on-top ones, so a `.papp` file can't cover them.
+- An approval popup's yes button stays off for half a second after it shows, so a click aimed at a `.papp` window can't land on it.
 - It shows the `.papp` file's output as plain text, never as terminal codes.
 - It refuses a `.papp` file whose name or folder has a line break or another control character.
 - Apargon itself uses the network only to check GitHub for a new release, at most once a day when it starts. On macOS it also downloads and installs the update. You can turn it off in the menu.

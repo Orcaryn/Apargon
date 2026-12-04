@@ -133,6 +133,16 @@
     list-style: none;
     border-radius: 10px;
     background: var(--well);
+    /* Six one-line rows: 34px each, plus the five rules between them. */
+    max-height: 209px;
+    overflow-y: auto;
+  }
+  ol::-webkit-scrollbar {
+    width: 8px;
+  }
+  ol::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--muted);
   }
   li {
     display: flex;
@@ -287,7 +297,7 @@
 <footer>
   <label id="trust" hidden><input type="checkbox" id="trustChanges" />Trust changes to this file</label>
   <button id="deny">Don't open</button>
-  <button id="allow">Open</button>
+  <button id="allow" disabled>Open</button>
 </footer>
 
 <script>
@@ -382,7 +392,7 @@
   };
   ICONS.write = ICONS.folder;
 
-  document.querySelector('main').onscroll = () => (tip.hidden = true);
+  addEventListener('scroll', () => (tip.hidden = true), true);
   tags.ontoggle = () => (location.hash = tags.open ? 'tags-open' : 'tags-closed');
   deny.onclick = () => (location.hash = 'deny');
   allow.onclick = () => (location.hash = trustChanges.checked ? 'trust' : 'allow');

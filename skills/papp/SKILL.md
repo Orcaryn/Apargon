@@ -11,7 +11,7 @@ A papp is a personal app: a `.papp` file that Apargon runs. A `.papp` file is an
 
 Apargon is a reverse browser. A browser gives a page all of the internet and none of your computer. Apargon gives a `.papp` file your files and none of the internet.
 
-Every `.papp` file names itself with a UUID, in `<meta name="papp-id">`. Generate one (`crypto.randomUUID()`) when you create the file, and keep it across versions: it is the app's identity. Its folder and its secrets are kept by it, so an update finds its data. A file without one doesn't open.
+Every `.papp` file names itself with a UUID, in `<meta name="papp-id">`. Generate one when you create the file, and keep it across versions: it is the app's identity. Its folder and its secrets are kept by it, so an update finds its data. A file without one doesn't open.
 
 Without permission tags, a `.papp` file:
 
@@ -19,11 +19,17 @@ Without permission tags, a `.papp` file:
 - writes only to its own folder, `~/.apargon/<id>` (`papp.folder`),
 - has no network.
 
-Each permission tag is a yes the user gives in a popup. The promise: a `.papp` file can't send anything off the computer unless the user allowed it.
+Each permission tag is a yes the user gives in a popup.
 
-The page is a Chrome page opened from a file. What such a page can do in Chrome, it can do here, within the limits this skill names. Electron changes one thing: `prompt()` throws.
+The promise: a `.papp` file can't send anything off the computer unless the user allowed it.
 
-Further reading and code: [https://github.com/Orcaryn/Apargon](https://github.com/Orcaryn/Apargon)
+Write it as a web app for current Chromium. What differs:
+
+- `fetch()` reads local files.
+- `prompt()` throws.
+- Chrome's built-in AI and speech recognition report `unavailable`.
+
+Further reading and code: [GitHub](https://github.com/Orcaryn/Apargon)
 
 ## How to use
 
@@ -46,8 +52,9 @@ Further reading and code: [https://github.com/Orcaryn/Apargon](https://github.co
 - Open it with `open notes.papp` (macOS), `apargon notes.papp` (Linux) or a double-click (Windows).
 - No permission tags: it opens at once. The same with only tags that ask nothing: `papp-window`, `papp-use` `notifications` and `sound`, a `papp-run` program that isn't `unfenced`, and `papp-env`. With any other tag: a popup asks first. When it asks again after a change, the user can tick "Trust changes to this file", and later edits open without a popup unless the tags ask for something else. The yes belongs to the file's exact bytes and to what the popup showed: any change, even a comment, asks again, and so does a tag that now leads to another folder or program.
 - Saving the `.papp`, or a `.css` or `.js` file it loaded, reloads the window. A `.papp` file with tags that changed doesn't load until it is opened again and approved.
-- A `.papp` file has a URL, as a web page does: Apargon runs it in Chromium, with no address bar. The hash, query and history work as on the web, and a reload keeps them; opening the file again starts without them. Use the URL as a web app would.
-- The window shows only the `.papp` file: build it as a single-page app that changes its own view, not as pages that link to each other. A frame may hold a local file, never a web page, and has no `papp`. A link opens in the browser only if its site is in `papp-net`; any other is dropped.
+- A `.papp` file has a URL, as a web page does, but no address bar. The hash, query and history work as on the web, and a reload keeps them; opening the file again starts without them. Use the URL as a web app would.
+- The `console`, with errors and other output, is in `~/.apargon/log/<papp-id>.log` (`%USERPROFILE%\.apargon\log` on Windows). Each open adds a line `Apargon: opened <time>`, and the newest run is at the end. At 1 MB the log empties and starts again.
+- The window shows only the `.papp` file: build it as a single-page app that changes its own view, not as pages that link to each other. A frame may hold a local file or a site in `papp-net`, no other web page, and has no `papp`. A link opens in the browser only if its site is in `papp-net`; any other is dropped.
 - `window.open` on its own file opens a second window, such as `window.open('#mini', '', 'size=320x80, frame=no')`. The third argument takes `papp-window` settings for that window; `on-top`, `all-spaces`, `click-through`, `private` and `dock` stay the tag's. A bad setting opens no window.
 - `<title>` is the window's title.
 - On Windows, Apargon refuses a path that starts with `\\`, has a `:` after the drive letter, or has a name ending in a dot or a space.

@@ -7,7 +7,7 @@ Create desktop apps with any AI, for macOS, Windows, and Linux.
 3. Approve the permissions.
 4. It runs.
 
-Each app is a single HTML file on your disk, without a build step, accounts, or cloud services. 
+Each app is a single HTML file on your disk, without a build step, accounts, or cloud services.
 
 Apargon works like a reverse browser: apps can read your local files, and stay offline unless you allow a site.
 

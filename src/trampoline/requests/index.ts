@@ -34,7 +34,7 @@ export function serveRequests(papp: string, permissions: Permissions, { child, p
   };
   const calls: CallHandlers = { ...desktop.calls, ...network.calls, ...files.calls, startProgram: programs.start };
 
-  readLines(papp, child, line => handleLine(line, events, calls, sendToPapp, bytes.handle));
+  readLines(papp, permissions.id, child, line => handleLine(line, events, calls, sendToPapp, bytes.handle));
 
   return {
     tell,

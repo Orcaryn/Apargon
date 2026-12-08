@@ -15,6 +15,8 @@ import { startPiped } from '../pipes/index.ts';
 const DEVICE_CAPABILITIES: Partial<Record<Use, string>> = { camera: 'webcam', microphone: 'microphone', location: 'location', usb: 'usb', serial: 'serialcommunication', hid: 'humaninterfacedevice', bluetooth: 'bluetooth' };
 // The root's folders Windows keeps for itself.
 const SKIPPED_ROOTS = ['$recycle.bin', 'system volume information', '$windows.~bt', '$windows.~ws', '$winreagent', 'recovery'];
+// The mark Apargon puts on a file it writes for a .papp file, so Windows asks before running it.
+const APARGON_MARK = '[ZoneTransfer]\r\nZoneId=3\r\n';
 
 export const windows: TrampolinePlatform = {
   os: 'win32',
@@ -80,16 +82,19 @@ export const windows: TrampolinePlatform = {
       close: () => undefined,
     };
   },
+  // The mark says the file was downloaded, unless it is the one Apargon writes.
   downloadAddress(papp) {
     try {
-      return /^(?:HostUrl|ReferrerUrl)=(.+)$/m.exec(fs.readFileSync(`${papp}:Zone.Identifier`, 'utf8'))?.[1].trim() ?? '';
+      const mark = fs.readFileSync(`${papp}:Zone.Identifier`, 'utf8');
+
+      return mark === APARGON_MARK ? null : (/^HostUrl=(.+)$/m.exec(mark)?.[1].trim() ?? '');
     } catch {
       return null;
     }
   },
   markWritten(file) {
     try {
-      fs.writeFileSync(`${file}:Zone.Identifier`, '[ZoneTransfer]\r\nZoneId=3\r\n');
+      fs.writeFileSync(`${file}:Zone.Identifier`, APARGON_MARK);
     } catch {
       // A drive without file streams, like a USB stick, takes no mark.
     }

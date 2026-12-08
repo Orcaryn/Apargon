@@ -50,15 +50,17 @@ export const macos: TrampolinePlatform = {
       },
     };
   },
-  // The quarantine mark says the file was downloaded. Spotlight keeps where from, the .papp file last.
+  // The quarantine mark says the file was downloaded, unless Apargon wrote it. The browser keeps where from in the file: its own address first, then the page that linked it. Not through Spotlight, which knows nothing in a folder it doesn't index.
   downloadAddress(papp) {
-    if (spawnSync('/usr/bin/xattr', ['-p', 'com.apple.quarantine', papp]).status !== 0) {
+    const quarantine = spawnSync('/usr/bin/xattr', ['-p', 'com.apple.quarantine', papp], { encoding: 'utf8' });
+
+    if (quarantine.status !== 0 || quarantine.stdout.split(';')[2] === 'Apargon') {
       return null;
     }
 
-    const whereFroms = spawnSync('/usr/bin/mdls', ['-raw', '-name', 'kMDItemWhereFroms', papp], { encoding: 'utf8' }).stdout;
+    const whereFroms = spawnSync('/usr/bin/xattr', ['-px', 'com.apple.metadata:kMDItemWhereFroms', papp], { encoding: 'utf8' });
 
-    return [...whereFroms.matchAll(/"([^"]+)"/g)].at(-1)?.[1] ?? '';
+    return whereFroms.status === 0 ? spawnSync('/usr/bin/plutil', ['-extract', '0', 'raw', '-o', '-', '-'], { input: Buffer.from(whereFroms.stdout.replace(/\s/g, ''), 'hex'), encoding: 'utf8' }).stdout.trim() : '';
   },
   pappIcon(papp, png) {
     const hash = createHash('sha256').update(png).digest('hex');

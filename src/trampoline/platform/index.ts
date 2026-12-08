@@ -22,7 +22,7 @@ export type TrampolinePlatform = {
   installed: string | null;
   // Builds the sandbox. The limits are set once, here.
   prepare(sandbox: Sandbox): Promise<Prepared>;
-  // The address the OS marked a downloaded file with, '' if it marked none, or null for a file made on this computer.
+  // The address the OS marked a downloaded file with, '' if it marked none, or null for a file made on this computer, as one Apargon wrote.
   downloadAddress(papp: string): string | null;
   pappIcon?(papp: string, png: string): void;
   // Marks a file Apargon wrote for a .papp file, so the OS asks before running it.

@@ -14,6 +14,8 @@ import { createPappSession } from './session/index.ts';
 import { registerShortcuts } from './shortcuts/index.ts';
 import { openWindows } from './windows/index.ts';
 
+export { PAPP_CONFIG, tellTrampoline } from './channel/index.ts';
+
 export function preparePapp({ papp, own, proxy, permissions, relays, muxFd }: PappConfig) {
   app.setPath('userData', path.join(own, '.electron'));
 

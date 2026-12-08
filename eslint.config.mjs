@@ -3,6 +3,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import moduleLayout from './eslint-rules/module-layout.js';
 import noLongDashes from './eslint-rules/no-long-dashes.js';
 import requireElseIf from './eslint-rules/require-else-if.js';
 
@@ -71,6 +72,19 @@ export default defineConfig([
       '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { arguments: false, properties: false } }],
       '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+    },
+  },
+  { name: 'workspace/src', files: ['src/**/*.ts'], plugins: { layout: { rules: { 'module-layout': moduleLayout } } }, rules: { 'layout/module-layout': 'error' } },
+  {
+    name: 'workspace/src-os',
+    files: ['src/**/*.ts'],
+    ignores: ['src/**/platform/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...restrictedSyntax,
+        { selector: "MemberExpression[object.name=/^(process|os)$/][property.name='platform']", message: 'What differs by OS goes in a platform/ folder.' },
+      ],
     },
   },
 ]);

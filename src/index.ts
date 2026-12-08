@@ -1,7 +1,6 @@
 import { app, dialog } from 'electron';
 import path from 'path';
-import { PAPP_CONFIG, tellTrampoline } from './papp/channel/index.ts';
-import { preparePapp, startPapp } from './papp/index.ts';
+import { PAPP_CONFIG, preparePapp, startPapp, tellTrampoline } from './papp/index.ts';
 import { DATA } from './shared/data/index.ts';
 import { openPapp, startTrampoline } from './trampoline/index.ts';
 

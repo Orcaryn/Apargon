@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { realPath } from '../../permissions/paths/index.ts';
+import { PERMISSIONS_PLATFORM } from '../../permissions/platform/index.ts';
 import { PAPP_PLATFORM } from '../platform/index.ts';
 
 const MAX_FAVICON_BYTES = 1024 * 1024;
@@ -93,7 +94,7 @@ async function readFavicon(win: BrowserWindow, url: string) {
     return undefined;
   }
 
-  const file = realPath(fileURLToPath(url));
+  const file = realPath(fileURLToPath(url), PERMISSIONS_PLATFORM.pappRealPath);
   const type = IMAGE_TYPES[path.extname(file).toLowerCase()];
 
   return type !== undefined && fs.statSync(file).size <= MAX_FAVICON_BYTES ? `data:${type};base64,${fs.readFileSync(file).toString('base64')}` : undefined;

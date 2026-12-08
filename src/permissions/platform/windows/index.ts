@@ -16,6 +16,8 @@ export const windows: PermissionsPlatform = {
   programExtensions: ['.com', '.exe'],
   // Windows looks up the server of a network path itself, outside the sandbox. A colon after the drive names a stream of a file, and Windows drops a name's trailing dots and spaces: either reaches a file under a name the checks do not see.
   refusePath: file => (/^[\\/]{2}/.test(file) || file.includes(':', 2) || /[. ]([\\/]|$)/.test(file) ? `Apargon: Windows reads ${file} as a network path or as another file's name, so Apargon never opens it.` : null),
+  // Node's own walk, one link at a time. The OS lookup asks Windows for the drive's name, and in the sandbox Windows refused that for a drive other than C:. The walk keeps short names and case as written: in the .papp file's process the sandbox enforces the limits, whatever names its checks compare. The trampoline's checks decide alone, so it keeps the OS lookup.
+  pappRealPath: fs.realpathSync,
   cloudFolders: home =>
     fs
       .readdirSync(home, { withFileTypes: true })

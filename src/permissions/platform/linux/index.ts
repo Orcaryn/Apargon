@@ -1,3 +1,4 @@
+import fs from 'fs';
 import type { PermissionsPlatform } from '../index.ts';
 
 export const linux: PermissionsPlatform = {
@@ -15,6 +16,7 @@ export const linux: PermissionsPlatform = {
   programFolders: ['/usr/local/bin'],
   programExtensions: [''],
   refusePath: () => null,
+  pappRealPath: fs.realpathSync.native,
   cloudFolders: () => [],
   sameKey: { CommandOrControl: 'Control' },
   typingModifiers: ['AltGr', 'Shift'],

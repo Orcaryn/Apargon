@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 import type { PermissionsPlatform } from '../index.ts';
 
@@ -12,6 +13,7 @@ export const macos: PermissionsPlatform = {
   programFolders: ['/opt/homebrew/bin', '/usr/local/bin'],
   programExtensions: [''],
   refusePath: () => null,
+  pappRealPath: fs.realpathSync.native,
   // Where macOS keeps iCloud Drive, Dropbox, OneDrive and Google Drive.
   cloudFolders: home => ['Library/CloudStorage', 'Library/Mobile Documents'].map(name => path.join(home, name)),
   sameKey: { CommandOrControl: 'Command', Super: 'Command' },

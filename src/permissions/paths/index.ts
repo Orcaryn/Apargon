@@ -28,15 +28,15 @@ export function isInside(file: string, folder: string) {
   return fromFolder !== '..' && !fromFolder.startsWith('..' + path.sep) && !path.isAbsolute(fromFolder);
 }
 
-// The real path of what is there, and the rest as named.
-export function realPath(file: string): string {
+// The real path of what is there, and the rest as named. The .papp file's process passes PERMISSIONS_PLATFORM.pappRealPath.
+export function realPath(file: string, resolve: (file: string) => string = fs.realpathSync.native): string {
   const refusal = PERMISSIONS_PLATFORM.refusePath(file);
 
   if (refusal) {
     throw new Error(refusal);
   } else if (fs.lstatSync(file, { throwIfNoEntry: false })) {
-    return fs.realpathSync.native(file);
+    return resolve(file);
   }
 
-  return path.dirname(file) === file ? file : path.join(realPath(path.dirname(file)), path.basename(file));
+  return path.dirname(file) === file ? file : path.join(realPath(path.dirname(file), resolve), path.basename(file));
 }

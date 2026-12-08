@@ -24,6 +24,8 @@ export type PermissionsPlatform = {
   programExtensions: string[];
   // A path the OS reads as a server or as another file's name: the reason, or null.
   refusePath(file: string): string | null;
+  // Where a path really leads, past links, as the .papp file's process looks it up. The trampoline always asks the OS.
+  pappRealPath(file: string): string;
   // Cloud-synced folders under home, which stay off-limits without papp-use cloud.
   cloudFolders(home: string): string[];
   // Modifiers that are one key here, the ones held for typing, and how the popup writes each.

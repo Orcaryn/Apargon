@@ -13,8 +13,8 @@ import type { Scope } from '../scope/index.ts';
 // picks: the user's picks to write, as the trampoline last sent them.
 export function fileApi(dir: string, { where, entry, canChange, needChange }: Scope, win: BrowserWindow, picks: () => Pick[]) {
   const watchers = new Map<string, fs.FSWatcher>();
-  // Apargon writes where the user picked: a picked file, or a plain name in a picked folder. The .papp file may not write there itself.
-  const picked = (file: string) => !canChange(file) && picks().some(pick => (pick.folder ? path.dirname(file) === pick.path : pick.path === file));
+  // Apargon writes where the user picked: a picked file, or a plain name in a picked folder. The .papp file may not write there itself. path.relative, not ===: a pick is named as on disk, and on Windows file keeps the case the .papp file wrote.
+  const picked = (file: string) => !canChange(file) && picks().some(pick => path.relative(pick.folder ? path.dirname(file) : file, pick.path) === '');
 
   // data: the bytes as they come. Neither this process nor the trampoline holds the file whole.
   const write = async (file: string, data: Readable, append: boolean) => {
@@ -134,7 +134,8 @@ export function fileApi(dir: string, { where, entry, canChange, needChange }: Sc
       const watcher = fs.watch(watched, { recursive: isFolder && recursive }, (_event, name) => {
         const changed = name && path.join(watched, name);
 
-        if (changed && (isFolder || changed === target)) {
+        // path.relative, not ===: Windows names the file as on disk, and target keeps the case the .papp file wrote.
+        if (changed && (isFolder || path.relative(changed, target) === '')) {
           win.webContents.send('apargon-change', id, path.relative(dir, changed).replaceAll(path.sep, '/'), fs.existsSync(changed) ? 'changed' : 'removed');
         }
       });

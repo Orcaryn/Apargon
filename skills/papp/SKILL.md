@@ -23,8 +23,9 @@ Each permission tag is a yes the user gives in a popup.
 
 The promise: a `.papp` file can't send anything off the computer unless the user allowed it.
 
-Write it as a web app for current Chromium. What differs:
+Write it as a web app for current Chromium, in TypeScript. What differs:
 
+- TypeScript runs as it is, with no build: see [TypeScript](#typescript).
 - `fetch()` reads local files.
 - `prompt()` throws.
 - Chrome's built-in AI and speech recognition report `unavailable`.
@@ -40,9 +41,9 @@ Further reading and code: [GitHub](https://github.com/Orcaryn/Apargon)
 <title>Notes</title>
 <textarea id="text"></textarea>
 <button id="save">Save</button>
-<script type="module">
-  const text = document.getElementById('text');
-  const save = document.getElementById('save');
+<script type="module" lang="ts">
+  const text = document.getElementById('text') as HTMLTextAreaElement;
+  const save = document.getElementById('save') as HTMLButtonElement;
   const file = `${papp.folder}/notes.txt`;
   text.value = (await papp.exists(file)) ? await papp.readFile(file) : '';
   save.onclick = () => papp.writeFile(file, text.value);
@@ -51,13 +52,24 @@ Further reading and code: [GitHub](https://github.com/Orcaryn/Apargon)
 
 - Open it with `open notes.papp` (macOS), `apargon notes.papp` (Linux) or a double-click (Windows).
 - No permission tags: it opens at once. The same with only tags that ask nothing: `papp-window`, `papp-use` `notifications` and `sound`, a `papp-run` program that isn't `unfenced`, and `papp-env`. With any other tag: a popup asks first. It asks again only when the popup would show other lines (a tag it lists added, removed or changed, or a `papp-write` folder or `papp-run` program Apargon now finds elsewhere).
-- Saving the `.papp`, or a `.css` or `.js` file it loaded, reloads the window. A `.papp` file whose tags changed asks to restart instead.
+- Saving the `.papp`, or a `.css`, `.js` or `.ts` file it loaded, reloads the window. A `.papp` file whose tags changed asks to restart instead.
 - A `.papp` file has a URL, as a web page does, but no address bar. The hash, query and history work as on the web, and a reload keeps them; opening the file again starts without them. Use the URL as a web app would.
 - The `console`, with errors and other output, is in `~/.apargon/log/<papp-id>.log` (`%USERPROFILE%\.apargon\log` on Windows). Each open adds a line `Apargon: opened <time>`, and the newest run is at the end. At 1 MB the log empties and starts again.
 - The window shows only the `.papp` file: build it as a single-page app that changes its own view, not as pages that link to each other. A frame may hold a local file or a site in `papp-net`, no other web page, and has no `papp`. A link opens in the browser only if its site is in `papp-net`; any other is dropped.
 - `window.open` on its own file opens a second window, such as `window.open('#mini', '', 'size=320x80, frame=no')`. The third argument takes `papp-window` settings for that window; `on-top`, `all-spaces`, `click-through`, `private` and `dock` stay the tag's. A bad setting opens no window.
 - `<title>` is the window's title.
 - On Windows, Apargon refuses a path that starts with `\\`, has a `:` after the drive letter, or has a name ending in a dot or a space.
+
+### TypeScript
+
+Write the code in TypeScript. Apargon removes the types as it loads the code, so there is no build.
+
+- In the `.papp` file: `<script type="module" lang="ts">`. A script without `lang="ts"` is JavaScript.
+- In a file of its own: `import { sum } from './sum.ts'`, or `<script type="module" src="./app.ts">`. Write the `.ts` ending.
+- Apargon never checks the types: a type error doesn't stop the code.
+- Use only types that can be removed: no `enum`, `namespace`, `constructor(private x)` or JSX.
+- A syntax error keeps a `.ts` file from loading, and the log shows the line. In a script in the `.papp` file, it keeps the whole `.papp` file from loading, and the log counts the line from the start of that script.
+- `fetch('./sum.ts')` gives the JavaScript. `papp.readFile` gives the file as written.
 
 ### Icon
 

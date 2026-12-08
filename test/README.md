@@ -50,7 +50,7 @@ Each writes `selftest-result-<name>.json` to its own folder, `~/.apargon/<name>`
 
 - `lib.js` holds what every `.papp` file shares: `result`, `refused`, `ran` and `finish`.
 - `stay.papp` asks for nothing and stays open: `trampoline-gone.ts` opens it.
-- `subfolder/` holds a file to read, a frame, and a video to seek.
+- `subfolder/` holds a file to read, a frame, a video to seek, and a `.ts` file to import.
 - `bin/greet` is the program `selftest-net.papp` ships.
 - `touched/` is the folder `selftest-net.papp` names in `papp-write`.
 - `results/` holds what the run makes: `leak`, the sockets, and `picked/` and `picked-file.txt`, which `selftest.papp` writes through Apargon. Git ignores it.

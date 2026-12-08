@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { stripTypeScriptTypes } from 'module';
 import path from 'path';
 import { Readable } from 'stream';
 import { fileURLToPath } from 'url';
@@ -56,10 +57,10 @@ export function fileServer(papp: string, tagsAtOpen: string[], served: (file: st
         : new Response(`Apargon: there is no file at ${file}\n`, { status: 404 });
     } else if (/\.papp$/i.test(file)) {
       // Read once: the tags compared are the tags the window renders.
-      const html = await fs.promises.readFile(file);
+      const html = await fs.promises.readFile(file, 'utf8');
 
       if (file === papp) {
-        const tags = pappTags(html.toString())
+        const tags = pappTags(html)
           .filter(({ name }) => name.value.toLowerCase() !== 'papp-id')
           .map(({ tag }) => tag);
 
@@ -75,7 +76,10 @@ export function fileServer(papp: string, tagsAtOpen: string[], served: (file: st
         }
       }
 
-      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+      return new Response(html.replace(/(?<=<script\b[^>]*\slang="ts"[^>]*>)[\s\S]*?(?=<\/script)/gi, code => stripTypeScriptTypes(code)), { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    } else if (/\.ts$/i.test(file) && !request.headers.has('range')) {
+      // Chromium gives a .ts file the type text/plain, and loads no module of that type. A request with a range is for a video named .ts.
+      return new Response(stripTypeScriptTypes(await fs.promises.readFile(file, 'utf8'), { sourceUrl: request.url }), { headers: { 'content-type': 'text/javascript; charset=utf-8' } });
     }
 
     // Media asks for bytes=start- or bytes=start-end. Any other range gets the whole file, as HTTP allows.

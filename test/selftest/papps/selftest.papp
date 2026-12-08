@@ -5,6 +5,13 @@
 <script src="lib.js"></script>
 <body style="font: 14px ui-monospace, monospace; padding: 20px">running…</body>
 
+<script type="module" lang="ts">
+  // The types are the check: left in, neither this script nor sum.ts runs.
+  import { sum } from './subfolder/sum.ts';
+  const three: number = sum(1, 2);
+  result.typescript_runs = three === 3;
+</script>
+
 <script type="module">
   // No tags: it reads every local disk, writes its own folder, and has no network.
   if (location.hash === '#second') {

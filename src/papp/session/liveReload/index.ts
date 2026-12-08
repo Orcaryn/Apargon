@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { isInside } from '../../../permissions/paths/index.ts';
 
-// Live reload: an edit to a .papp, .css or .js file the .papp file loaded reloads its windows; a file the .papp file may change itself does not, or every save would reload it.
+// Live reload: an edit to a .papp, .css, .js or .ts file the .papp file loaded reloads its windows; a file the .papp file may change itself does not, or every save would reload it.
 // Folders are watched, not files: an editor that saves by replacing a file would end a watch on it.
 export function liveReload(papp: string, canChange: (file: string) => boolean, reload: () => void) {
   // A watch also fires when only a file's attributes change, such as its Finder icon or tags. The icon changes the modified time too, so the content is compared.
@@ -27,7 +27,7 @@ export function liveReload(papp: string, canChange: (file: string) => boolean, r
   };
 
   return (file: string) => {
-    if (!/\.(papp|css|js)$/.test(file) || (file !== papp && canChange(file))) {
+    if (!/\.(papp|css|js|ts)$/.test(file) || (file !== papp && canChange(file))) {
       return;
     }
 

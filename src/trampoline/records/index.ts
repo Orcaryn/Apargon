@@ -19,7 +19,7 @@ export function menuState(): MenuState {
   return {
     approved: records
       .all()
-      .filter(saved => saved.approval)
+      .filter(saved => saved.approval || saved.x11Approval)
       .map(saved => saved.path),
     automaticUpdates: settings.get().automatic !== false,
   };

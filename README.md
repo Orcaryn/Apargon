@@ -93,7 +93,7 @@ Without permission tags, a `.papp` file opens immediately. It can read your loca
 <meta name="papp-system">                                             <!-- everything: Node and the internet -->
 ```
 
-Any tag that lets data leave your computer, changes files outside the app's folder, watches you, or works with its window closed asks in a plain-English popup first. Approvals are pinned to the file's exact bytes, unless you choose to trust its changes, and can be revoked at any time.
+Any tag that lets data leave your computer, changes files outside the app's folder, watches you, or works with its window closed asks in a plain-English popup first. It asks again only when what it asks for changes, and you can revoke a yes at any time.
 
 ## Docs
 

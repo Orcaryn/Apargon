@@ -50,8 +50,8 @@ Further reading and code: [GitHub](https://github.com/Orcaryn/Apargon)
 ```
 
 - Open it with `open notes.papp` (macOS), `apargon notes.papp` (Linux) or a double-click (Windows).
-- No permission tags: it opens at once. The same with only tags that ask nothing: `papp-window`, `papp-use` `notifications` and `sound`, a `papp-run` program that isn't `unfenced`, and `papp-env`. With any other tag: a popup asks first. When it asks again after a change, the user can tick "Trust changes to this file", and later edits open without a popup unless the tags ask for something else. The yes belongs to the file's exact bytes and to what the popup showed: any change, even a comment, asks again, and so does a tag that now leads to another folder or program.
-- Saving the `.papp`, or a `.css` or `.js` file it loaded, reloads the window. A `.papp` file with tags that changed doesn't load until it is opened again and approved.
+- No permission tags: it opens at once. The same with only tags that ask nothing: `papp-window`, `papp-use` `notifications` and `sound`, a `papp-run` program that isn't `unfenced`, and `papp-env`. With any other tag: a popup asks first. It asks again only when the popup would show other lines (a tag it lists added, removed or changed, or a `papp-write` folder or `papp-run` program Apargon now finds elsewhere).
+- Saving the `.papp`, or a `.css` or `.js` file it loaded, reloads the window. A `.papp` file whose tags changed asks to restart instead.
 - A `.papp` file has a URL, as a web page does, but no address bar. The hash, query and history work as on the web, and a reload keeps them; opening the file again starts without them. Use the URL as a web app would.
 - The `console`, with errors and other output, is in `~/.apargon/log/<papp-id>.log` (`%USERPROFILE%\.apargon\log` on Windows). Each open adds a line `Apargon: opened <time>`, and the newest run is at the end. At 1 MB the log empties and starts again.
 - The window shows only the `.papp` file: build it as a single-page app that changes its own view, not as pages that link to each other. A frame may hold a local file or a site in `papp-net`, no other web page, and has no `papp`. A link opens in the browser only if its site is in `papp-net`; any other is dropped.
@@ -122,7 +122,7 @@ declare const papp: {
   stat(path: string): Promise<Stat>;
   exists(path: string): Promise<boolean>;
   // the user picks in a dialog; no tag needed, nothing restarts; [] if cancelled
-  // write: true lets writeFile and appendFile change that file, or files by plain name right inside that folder, until the app closes: Apargon writes them; to keep it, use papp-write
+  // write: true lets writeFile and appendFile change that file, or files by plain name (not .papp files) right inside that folder, until the app closes: Apargon writes them; to keep it, use papp-write
   pick(options?: { folder?: boolean; multiple?: boolean; write?: boolean }): Promise<string[]>;
   // kept by Apargon, sealed with the OS's store; null if none
   getSecret(name: string): Promise<string | null>;

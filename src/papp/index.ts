@@ -50,7 +50,7 @@ export function preparePapp({ papp, own, proxy, permissions, relays, muxFd }: Pa
   app.on('window-all-closed', () => app.quit());
 }
 
-export async function startPapp({ papp, permissions, yes, own, proxy, bounds, menu, programsHere }: PappConfig) {
+export async function startPapp({ papp, permissions, own, proxy, bounds, menu, programsHere }: PappConfig) {
   // The offline check: a .papp file never opens with network it wasn't given. papp-system has the internet.
   if (!permissions.system && !(await PAPP_PLATFORM.isOffline())) {
     const refusal = 'This process can still reach the network, so it is not in the sandbox. Refusing to open the .papp file. If APARGON is set in your environment, unset it.';
@@ -65,7 +65,7 @@ export async function startPapp({ papp, permissions, yes, own, proxy, bounds, me
   const canChange = pappAccess(permissions, own, [OWN_FOLDERS, ...(app.isPackaged ? [APP_ROOT] : [])]);
   // The user's picks to write, as the trampoline sends them after each pick.
   let picks: Pick[] = [];
-  const pappSession = createPappSession(papp, permissions, yes, canChange);
+  const pappSession = createPappSession(papp, permissions, canChange);
   const menus = installMenu(papp, describe(permissions), menu);
   const windows = openWindows(papp, permissions, pappSession, bounds);
   const pappIcon = followFavicon(windows.main, permissions.window?.mark ?? true);

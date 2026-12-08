@@ -240,12 +240,6 @@
     font-weight: 500;
     -webkit-app-region: no-drag;
   }
-  label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    -webkit-app-region: no-drag;
-  }
   #deny {
     margin-left: auto;
   }
@@ -295,7 +289,6 @@
 </main>
 <div id="tip" hidden></div>
 <footer>
-  <label id="trust" hidden><input type="checkbox" id="trustChanges" />Trust changes to this file</label>
   <button id="deny">Don't open</button>
   <button id="allow" disabled>Open</button>
 </footer>
@@ -309,7 +302,6 @@
     folder.textContent = popup.folder;
     changedText.textContent = popup.changed;
     changed.hidden = popup.changed === null;
-    trust.hidden = popup.changed === null;
     sameId.hidden = !popup.sameId.length;
 
     for (const file of popup.sameId) {
@@ -395,6 +387,6 @@
   addEventListener('scroll', () => (tip.hidden = true), true);
   tags.ontoggle = () => (location.hash = tags.open ? 'tags-open' : 'tags-closed');
   deny.onclick = () => (location.hash = 'deny');
-  allow.onclick = () => (location.hash = trustChanges.checked ? 'trust' : 'allow');
+  allow.onclick = () => (location.hash = 'allow');
   onkeydown = event => event.key === 'Escape' && (location.hash = 'deny');
 </script>

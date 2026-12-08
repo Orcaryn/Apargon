@@ -1,15 +1,10 @@
-import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { Readable } from 'stream';
 import { fileURLToPath } from 'url';
-import { describe, type Line } from '../../../permissions/describe/index.ts';
 import { realPath } from '../../../permissions/paths/index.ts';
-import { declaredPermissions } from '../../../permissions/tags/index.ts';
-import type { Yes } from '../../../shared/wire/protocol/index.ts';
-
-// What a .papp file runs or renders as written: the user's yes covers these bytes.
-const CODE_TYPES: Record<string, string> = { '.papp': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
+import { PERMISSIONS_PLATFORM } from '../../../permissions/platform/index.ts';
+import { pappTags } from '../../../permissions/tags/index.ts';
 
 // Shown in place of the .papp file. The Restart button asks for it again with ?restart.
 function notice(status: number, heading: string, text: string, restartButton: boolean) {
@@ -36,12 +31,11 @@ function notice(status: number, heading: string, text: string, restartButton: bo
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
-// yes: null for a file that opened without a popup, or whose changes the user trusts. It reloads freely until an edit changes what the popup would show.
-// codeLoaded: a script, style or other .papp file loaded for the first time since the yes, unless the papp may write it. The yes covers it from then on, and the trampoline keeps it.
+// An edit reloads the .papp file freely until it changes its tags: the limits are set at start, so new tags need a restart.
+// tagsAtOpen: its tags as written when it opened, compared as text: looking up a path a tag names could reach a network drive, and in the sandbox Windows can't look up one on another drive.
 // fetchFile is Chromium's own file loader. It names each file's type, but ignores Range, which media seeks by.
-export function fileServer(papp: string, yes: Yes | null, linesAtOpen: Line[], canChange: (file: string) => boolean, served: (file: string) => void, codeLoaded: (file: string, hash: string) => void, fetchFile: (request: Request) => Promise<Response>, reload: () => void, restart: () => void) {
+export function fileServer(papp: string, tagsAtOpen: string[], served: (file: string) => void, fetchFile: (request: Request) => Promise<Response>, restart: () => void) {
   const name = path.basename(papp).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  let codeChanged = false;
 
   return async (request: Request) => {
     const url = new URL(request.url);
@@ -51,7 +45,7 @@ export function fileServer(papp: string, yes: Yes | null, linesAtOpen: Line[], c
       return new Response(`Apargon: a .papp file may not load files from ${url.host}\n`, { status: 403 });
     }
 
-    const file = realPath(fileURLToPath(url));
+    const file = realPath(fileURLToPath(url), PERMISSIONS_PLATFORM.pappRealPath);
 
     // A missing dependency is still a dependency: creating it must trigger live reload.
     served(file);
@@ -60,29 +54,16 @@ export function fileServer(papp: string, yes: Yes | null, linesAtOpen: Line[], c
       return file === papp
         ? notice(404, `${name} isn't there any more.`, `It was moved, renamed or deleted from:<br>${path.dirname(papp).replace(/&/g, '&amp;').replace(/</g, '&lt;')}<br>Put it back to reload, or open it from its new place.`, false)
         : new Response(`Apargon: there is no file at ${file}\n`, { status: 404 });
-    }
-
-    const type = CODE_TYPES[path.extname(file).toLowerCase()];
-
-    if (type) {
-      // Read once: the bytes checked are the bytes the window renders.
-      const bytes = await fs.promises.readFile(file);
-      const hash = createHash('sha256').update(bytes).digest('hex');
+    } else if (/\.papp$/i.test(file)) {
+      // Read once: the tags compared are the tags the window renders.
+      const html = await fs.promises.readFile(file);
 
       if (file === papp) {
-        const changedSinceYes = yes !== null && (hash !== yes.pappHash || codeChanged);
-        let asksSomethingElse = false;
+        const tags = pappTags(html.toString())
+          .filter(({ name }) => name.value.toLowerCase() !== 'papp-id')
+          .map(({ tag }) => tag);
 
-        if (yes === null) {
-          try {
-            asksSomethingElse = JSON.stringify(describe(declaredPermissions(papp, bytes.toString(), []))) !== JSON.stringify(linesAtOpen);
-          } catch {
-            // The sandbox can't see every folder the tags name. The trampoline parses again on restart and shows the real error.
-            asksSomethingElse = true;
-          }
-        }
-
-        if (changedSinceYes || asksSomethingElse) {
+        if (JSON.stringify(tags) !== JSON.stringify(tagsAtOpen)) {
           // 204 keeps the page that asked: no page loads into a window the trampoline is about to close.
           if (url.searchParams.has('restart')) {
             restart();
@@ -90,24 +71,11 @@ export function fileServer(papp: string, yes: Yes | null, linesAtOpen: Line[], c
             return new Response(null, { status: 204 });
           }
 
-          return changedSinceYes
-            ? notice(409, `${name} changed since you said yes.`, 'Restart it to be asked again.', true)
-            : notice(409, `${name} now asks for something else.`, 'Restart it to see what it asks for.', true);
-        }
-      } else if (yes !== null && !canChange(file)) {
-        if (yes.code[file] === undefined) {
-          yes.code[file] = hash;
-          codeLoaded(file, hash);
-        } else if (yes.code[file] !== hash) {
-          // The window loads again, and the .papp file itself answers with the notice.
-          codeChanged = true;
-          reload();
-
-          return new Response(null, { status: 409 });
+          return notice(409, `${name} changed its tags.`, 'Restart it to apply them.', true);
         }
       }
 
-      return new Response(bytes, { headers: { 'content-type': type } });
+      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
     }
 
     // Media asks for bytes=start- or bytes=start-end. Any other range gets the whole file, as HTTP allows.

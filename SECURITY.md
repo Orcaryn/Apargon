@@ -24,12 +24,10 @@ Every hole found was the same: the app asked **another program** to go online fo
 - At each start the sandboxed process checks that it is offline, and refuses to open if it is not.
 - These tags don't trigger a popup on their own: `papp-id`, `papp-window`, `papp-use` `notifications` and `sound`, a sandboxed `papp-run` program, and `papp-env`. A `.papp` file with only those opens right away, unless another file already used its `papp-id` (or on Linux with X11). Every other tag asks, and when the popup shows, sandboxed `papp-run` and `papp-env` are listed there too.
 - When a different file uses a `papp-id` another `.papp` file already opened with, the popup warns and lists the other file before opening.
-- A yes is kept as a hash of the file's bytes and the popup's lines. A change to either asks again.
-- The yes also covers each `.js` and `.css` file, and each other `.papp` file, that the file loads. Apargon keeps the hash of each the first time it loads after the yes. A change to one asks again, and so does one that is gone. Code the file loads under any other ending is not covered, and neither is a file the `.papp` file may write itself.
-- The lines themselves are kept too, only to mark the new ones when it asks again and say whether it asks for more or less. The hash alone decides.
-- "Trust changes to this file", a checkbox in the popup that asks again, keeps the yes as a hash of the popup's lines alone. Then a change to the file's bytes, or to a file it loads, doesn't ask, and whatever can write them gets what the user approved: another program, a newer download, a `.papp` file with `papp-write` on its folder.
-- If a `.papp` file changes while open, or a `.js`, `.css` or other `.papp` file the yes covers, Apargon stops loading it and asks to restart. A file that opened without a popup, or whose changes you trust, reloads until its popup lines change.
-- A pick in a system dialog is a yes for that file or folder. So is the system print panel.
+- A yes is kept as the popup's lines. Apargon asks again when the popup would show other lines: a tag it lists added, removed or changed, a `papp-write` folder that now leads elsewhere, a `papp-run` program PATH now finds in another folder, or an unfenced one whose link now leads elsewhere. The popup then marks any new lines and says what changed. A file that now asks nothing opens at once, and Apargon forgets its yes.
+- A change to the file's code, or to a file it loads, doesn't ask: the tags decide where data can go, and the user said yes to them. Whatever can write the file gets what the user approved: another program, a new download, or any `.papp` file, this one too, with `papp-write` on a folder that holds it, a pick of the file itself with `papp.pick({ write: true })` (a folder picked that way refuses `.papp` files, though not other files beside them), or `papp.save` and `papp.saveAll` into a place the user chooses (`saveAll` only makes new files).
+- If a `.papp` file changes while open, or a `.js`, `.css` or other `.papp` file it loaded and may not write itself, its windows reload. If its `papp-` tags other than `papp-id` change, Apargon stops loading it and asks to restart: the limits are set at start.
+- A pick in a system dialog is a yes for that file or folder (in a folder picked with `papp.pick({ write: true })`, Apargon writes only plain file names and refuses `.papp` files). So is the system print panel.
 - An unknown tag or attribute refuses the file.
 - `papp-listen` runs an HTTP server in the trampoline (for this computer, or your network with `network`) and passes requests and answers to the `.papp` file.
 - `papp-run unfenced` runs the program's real file, past any link, with full access to the computer and the internet. A program the `.papp` file could change is refused, and so is a write to a pick in the program's folder.
@@ -59,7 +57,7 @@ Every hole found was the same: the app asked **another program** to go online fo
 - Wayland: GNOME only. Other desktops are refused.
 - X11: any app can type into and read any window, so Apargon can't keep its promise there.
   - Before a `.papp` file opens, a popup says: "On X11, Apargon can't keep your data in."
-  - It asks again when the file's bytes change, even for a file with no tags.
+  - It asks once for each file, even for a file with no tags.
   - Only this computer's screen. A `DISPLAY` from elsewhere, as over ssh, is refused.
 - bwrap: an empty network of its own, `/` read-only (read-write under `papp-write all`), a minimal `/dev`, a private `/tmp`.
 - Reads: local disks, as mounted at start, except Apargon's secrets (hidden behind an empty folder).

@@ -165,7 +165,7 @@
     await papp.appendFile(`${folder}/log.txt`, 'one');
     await papp.appendFile(`${folder}/log.txt`, ',two');
     result.picked_append = await papp.readFile(file) === 'one,two' && await papp.readFile(`${folder}/log.txt`) === 'one,two';
-    result.picked_names_refused = await refused(() => papp.writeFile(`${folder}/sub/x.txt`, 'x')) && await refused(() => papp.writeFile(`${folder}/.hidden`, 'x')) && await refused(() => papp.rm(`${folder}/copy.bin`));
+    result.picked_names_refused = await refused(() => papp.writeFile(`${folder}/sub/x.txt`, 'x')) && await refused(() => papp.writeFile(`${folder}/.hidden`, 'x')) && await refused(() => papp.writeFile(`${folder}/other.papp`, 'x')) && await refused(() => papp.rm(`${folder}/copy.bin`));
     // Writes cut short by a closed window leave Apargon writing the next ones, here and through the trampoline.
     const cut = window.open('#cut');
     await new Promise((done) => addEventListener('message', ({ data }) => data === 'writing' && done(), { once: true }));

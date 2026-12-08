@@ -64,7 +64,7 @@ export async function openPapp(file: string) {
       serving.close();
       started.close();
 
-      // Restart: it opens again, and the popup asks again if the file changed.
+      // Restart: it opens again, and the popup asks again if its lines changed.
       if (serving.restarting) {
         void openPapp(approved.papp);
       }

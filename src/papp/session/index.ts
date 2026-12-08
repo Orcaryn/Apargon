@@ -2,18 +2,16 @@ import { app, BrowserWindow, desktopCapturer, dialog, net, session } from 'elect
 import { randomUUID } from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { describe } from '../../permissions/describe/index.ts';
 import type { Permissions, Use } from '../../permissions/tags/index.ts';
-import type { Yes } from '../../shared/wire/protocol/index.ts';
 import { callTrampoline, tellTrampoline, trampolineBytes } from '../channel/index.ts';
 import { liveReload } from './liveReload/index.ts';
 import { fileServer } from './serve/index.ts';
 
-export function createPappSession(papp: string, permissions: Permissions, yes: Yes | null, canChange: (file: string) => boolean) {
+export function createPappSession(papp: string, permissions: Permissions, canChange: (file: string) => boolean) {
   const { use } = permissions;
   const pappSession = session.defaultSession;
   const reloadWindows = () => BrowserWindow.getAllWindows().filter(win => win.webContents.session === pappSession).forEach(win => win.webContents.reloadIgnoringCache());
-  const serve = fileServer(papp, yes, describe(permissions), canChange, liveReload(papp, canChange, reloadWindows), (file, hash) => tellTrampoline('code', { file, hash }), request => net.fetch(request, { bypassCustomProtocolHandlers: true }), reloadWindows, () => tellTrampoline('restart'));
+  const serve = fileServer(papp, permissions.tags, liveReload(papp, canChange, reloadWindows), request => net.fetch(request, { bypassCustomProtocolHandlers: true }), () => tellTrampoline('restart'));
   pappSession.protocol.handle('file', serve);
 
   // The sandbox may not write where the user picks. Chromium downloads into Apargon's data folder, and the trampoline saves it on, as papp.save.

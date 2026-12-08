@@ -100,21 +100,27 @@ export function pickHandlers(papp: string, permissions: Permissions, receive: (i
     },
     // Writes for the .papp file where the user picked: a picked file, or a plain name in a picked folder.
     async writePicked({ file, data, append }: { file: string; data: string; append: boolean }) {
-      const target = path.resolve(file);
-      const asFile = picks.some(pick => !pick.folder && pick.path === target);
-      const inFolder = picks.find(pick => pick.folder && path.dirname(target) === pick.path);
+      const named = path.resolve(file);
+      // As on disk, as the picks are: on Windows the .papp file's process keeps the case and short names it wrote.
+      const folder = realPath(path.dirname(named));
+      const target = path.join(folder, path.basename(named));
+      const resolved = realPath(target);
+      const asFile = picks.some(pick => !pick.folder && pick.path === resolved);
+      const inFolder = picks.some(pick => pick.folder && pick.path === folder);
       // A file beside an unfenced program can change what it runs, as a library it loads.
-      const unfenced = Object.values(permissions.run).find(program => program.unfenced && path.dirname(program.file) === path.dirname(target));
+      const unfenced = Object.values(permissions.run).find(program => program.unfenced && path.dirname(program.file) === folder);
 
       if (!asFile && !inFolder) {
         throw new Error(`Apargon: this .papp file may not change ${target}. Ask the user to pick it with papp.pick({ write: true }), or name its folder in papp-write.`);
       } else if (unfenced) {
         throw new Error(`Apargon: this .papp file may not change ${target}, beside ${unfenced.file}, which papp-run unfenced runs with no limits.`);
-      } else if (inFolder) {
+      } else if (!asFile && /\.papp$/i.test(resolved)) {
+        throw new Error(`Apargon: in a picked folder, Apargon won't change a .papp file: ${path.basename(resolved)}. Ask the user to pick it with papp.pick({ write: true }).`);
+      } else if (!asFile) {
         checkPlainName(path.basename(target));
       }
 
-      await writeChecked(target, receive(data), append, path.dirname(target));
+      await writeChecked(target, receive(data), append, folder);
 
       return null;
     },

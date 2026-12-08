@@ -61,6 +61,18 @@ export function noPermissions(id: string): Permissions {
   return { id, write: [], writeAll: false, run: {}, net: [], listen: null, sockets: [], use: [], window: null, env: [], shortcuts: [], anyShortcut: false, system: false, tags: [] };
 }
 
+// The papp- tags in the head, as the browser reads them, each as written on one line. It looks up nothing on disk.
+export function pappTags(html: string) {
+  const head = html.replace(/<!--[\s\S]*?-->/g, '').split(/<script\b|<body\b|<\/head\b/i)[0];
+
+  return [...head.matchAll(/<meta\s+([^>]*)>/gi)].flatMap(([, attrs]) => {
+    const attributes = readAttributes(attrs);
+    const name = attributes.get('name');
+
+    return name?.value.toLowerCase().startsWith('papp-') ? [{ attributes, name, tag: `<meta ${attrs.replace(/\s+/g, ' ').replace(/\s*\/$/, '').trim()}>` }] : [];
+  });
+}
+
 // The tags in the head, as the browser reads them. A tag Apargon can't keep refuses the whole file, and so does a missing papp-id.
 export function declaredPermissions(papp: string, html: string, protectedFolders: string[]) {
   const dir = path.dirname(papp);
@@ -71,17 +83,7 @@ export function declaredPermissions(papp: string, html: string, protectedFolders
     throw new Error(`${JSON.stringify(path.basename(papp))} has a line break or another control character in its path. Rename it.`);
   }
 
-  const head = html.replace(/<!--[\s\S]*?-->/g, '').split(/<script\b|<body\b|<\/head\b/i)[0];
-
-  for (const [, attrs] of head.matchAll(/<meta\s+([^>]*)>/gi)) {
-    const attributes = readAttributes(attrs);
-    const name = attributes.get('name');
-
-    if (!name?.value.toLowerCase().startsWith('papp-')) {
-      continue;
-    }
-
-    const tag = `<meta ${attrs.replace(/\s+/g, ' ').replace(/\s*\/$/, '').trim()}>`;
+  for (const { attributes, name, tag } of pappTags(html)) {
     const kind = name.value.slice('papp-'.length).toLowerCase();
     const shape = Object.hasOwn(SHAPES, kind) ? SHAPES[kind] : undefined;
 

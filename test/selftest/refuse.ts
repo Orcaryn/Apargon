@@ -12,7 +12,6 @@ const papp = path.join(import.meta.dirname, 'papps', 'refuse.papp');
 const config = {
   papp,
   permissions: noPermissions('00000000-0000-4000-8000-000000000000'),
-  pappHash: null,
   own,
   proxy: null,
   relays: [],

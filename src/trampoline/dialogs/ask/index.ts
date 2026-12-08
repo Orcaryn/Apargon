@@ -1,6 +1,6 @@
 import { app, BrowserWindow, nativeTheme, screen } from 'electron';
 
-// file: one of the html/ windows, which fills itself in with render(). The user's yes: #allow, or #trust from the popup's checkbox. null for no.
+// file: one of the html/ windows, which fills itself in with render(). true when the user says yes: #allow.
 export async function ask(file: string, content: object) {
   const width = 480;
   const win = new BrowserWindow({
@@ -32,13 +32,10 @@ export async function ask(file: string, content: object) {
   // A click already on its way when the window showed lands on a disabled button.
   void win.webContents.executeJavaScript('setTimeout(() => (allow.disabled = false), 500)');
 
-  return new Promise<'allow' | 'trust' | null>(resolve => {
+  return new Promise<boolean>(resolve => {
     win.webContents.on('did-navigate-in-page', (_event, url) => {
       if (url.endsWith('#allow')) {
-        resolve('allow');
-        win.close();
-      } else if (url.endsWith('#trust')) {
-        resolve('trust');
+        resolve(true);
         win.close();
       } else if (url.endsWith('#deny')) {
         win.close();
@@ -46,6 +43,6 @@ export async function ask(file: string, content: object) {
         void fit();
       }
     });
-    win.on('closed', () => resolve(null));
+    win.on('closed', () => resolve(false));
   });
 }

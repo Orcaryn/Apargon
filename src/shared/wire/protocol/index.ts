@@ -12,10 +12,8 @@ export type Relay = { port: number; target: string };
 export type MenuState = { approved: string[]; automaticUpdates: boolean };
 // A pick to write: a file, or a folder to write in by plain names.
 export type Pick = { path: string; folder: boolean };
-// What the user's yes covers: the .papp file's bytes, and the bytes of each script, style and other .papp file it loaded since, by its path.
-export type Yes = { pappHash: string; code: Record<string, string> };
-// yes: null for a file whose tags ask nothing, or whose changes the user trusts. programsHere: whether the papp process starts its fenced programs inside its own sandbox, or the trampoline does.
-export type PappConfig = { papp: string; permissions: Permissions; yes: Yes | null; own: string; proxy: string | null; relays: Relay[]; requestFd: number; replyFd: number; muxFd: number | null; bounds: Rectangle | null; menu: MenuState; programsHere: boolean };
+// programsHere: whether the papp process starts its fenced programs inside its own sandbox, or the trampoline does.
+export type PappConfig = { papp: string; permissions: Permissions; own: string; proxy: string | null; relays: Relay[]; requestFd: number; replyFd: number; muxFd: number | null; bounds: Rectangle | null; menu: MenuState; programsHere: boolean };
 export type TrayItem = { separator: true } | { label: string; id: string; checked?: boolean; radio?: boolean } | { label: string; submenu: TrayItem[] };
 // Raw pixels, decoded and sized in the papp process: the trampoline, which has network, decodes no image a .papp file sends.
 export type TrayIcon = { width: number; height: number; pixels: string; template: boolean };
@@ -62,7 +60,6 @@ export type PappEvents = {
   openLink: string;
   programKill: { id: string };
   restart: undefined;
-  code: { file: string; hash: string };
 };
 
 export type TrampolineEvents = {

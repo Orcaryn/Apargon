@@ -10,14 +10,14 @@ SIGNING_IDENTITY="Developer ID Application"
 NOTARY_PROFILE="notarize"
 
 main() {
-  if [[ $# != 1 || ! "$1" =~ ^--(major|minor|patch)$ ]]; then
+  if [[ $# == 0 || $# -gt 2 || ! "$1" =~ ^--(major|minor|patch)$ || ($# == 2 && "$2" != --check) ]]; then
     cat >&2 <<EOF
-Usage: ./release.sh --major | --minor | --patch
+Usage: ./release.sh --major | --minor | --patch [--check]
 
-Runs the checks, bumps the version, builds a notarized .dmg and .zip for Apple silicon and
+Runs the checks, the format check, lint and the tests, bumps the version, builds a notarized .dmg and .zip for Apple silicon and
 Intel, a .deb for Linux and an .exe installer for each Windows architecture, commits and tags the version,
 pushes, then publishes a GitHub release with the update feeds installed copies read and
-points the Homebrew cask at it.
+points the Homebrew cask at it. --check stops before the bump.
 Requires main up to date with its remote, and a working tree clean but for the release notes
 at release-notes/<version>.md, which it commits with the version.
 EOF
@@ -47,6 +47,11 @@ EOF
   pnpm lint
   pnpm test
 
+  if [[ $# == 2 ]]; then
+    echo "==> Ready to release $VERSION"
+    exit 0
+  fi
+
   trap 'git checkout -- package.json' EXIT
   npm pkg set version="$VERSION"
 
@@ -69,7 +74,14 @@ refuse_unless_ready() {
   git fetch --quiet --tags || problems+=("Cannot fetch from the remote.")
   [[ -z "$(git rev-list "HEAD..@{u}")" ]] || problems+=("main is behind its remote. Pull first.")
   [[ -z "$(git tag --list "v$VERSION")" ]] || problems+=("Tag v$VERSION already exists.")
-  [[ -f "release-notes/$VERSION.md" ]] || problems+=("release-notes/$VERSION.md is missing.")
+  if [[ -f "release-notes/$VERSION.md" ]]; then
+    local headings
+    headings="$(grep '^#' "release-notes/$VERSION.md" || true)"
+    [[ -n "$headings" && "$headings" == "$(printf '### Security\n### New\n### Changed\n### Fixed\n' | grep -xFf <(printf '%s\n' "$headings") || true)" ]] || problems+=("release-notes/$VERSION.md may use only ### Security, ### New, ### Changed and ### Fixed, in that order.")
+    ! grep -q 'Watch → Custom' "release-notes/$VERSION.md" || problems+=("release-notes/$VERSION.md has the watch footer. publish adds it.")
+  else
+    problems+=("release-notes/$VERSION.md is missing.")
+  fi
   security find-identity -v -p codesigning | grep "\"$SIGNING_IDENTITY: .*($TEAM_ID)\"" >/dev/null || problems+=("Signing identity '$SIGNING_IDENTITY' for team $TEAM_ID is missing.")
   xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 || problems+=("Keychain profile '$NOTARY_PROFILE' for notarytool is missing or invalid.")
   [[ "$(gh api "repos/$REPO" --jq .permissions.push)" == true ]] || problems+=("The gh account cannot publish to $REPO. Run: gh auth switch")

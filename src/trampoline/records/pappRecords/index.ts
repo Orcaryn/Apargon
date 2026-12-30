@@ -2,7 +2,7 @@ import type { Rectangle } from 'electron';
 import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import type { Line } from '../../../permissions/describe/index.ts';
+import type { Line } from '../../describe/index.ts';
 import { readJson, writeJson } from '../../json/index.ts';
 
 // No Electron here: the Node tests load it.

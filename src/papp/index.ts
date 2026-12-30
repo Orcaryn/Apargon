@@ -2,7 +2,6 @@ import { app, BrowserWindow, dialog, powerMonitor, protocol } from 'electron';
 import path from 'path';
 import { Worker } from 'worker_threads';
 import { pappAccess } from '../permissions/access/index.ts';
-import { describe } from '../permissions/describe/index.ts';
 import { APP_ROOT, OWN_FOLDERS } from '../shared/data/index.ts';
 import type { PappConfig, Pick } from '../shared/wire/protocol/index.ts';
 import { BYTES_SCHEME, serveApi } from './api/index.ts';
@@ -68,7 +67,7 @@ export async function startPapp({ papp, permissions, own, proxy, bounds, menu, p
   // The user's picks to write, as the trampoline sends them after each pick.
   let picks: Pick[] = [];
   const pappSession = createPappSession(papp, permissions, canChange);
-  const menus = installMenu(papp, describe(permissions), menu);
+  const menus = installMenu(menu);
   const windows = openWindows(papp, permissions, pappSession, bounds);
   const pappIcon = followFavicon(windows.main, permissions.window?.mark ?? true);
   // A global shortcut brings the .papp file forward and tells each of its windows.

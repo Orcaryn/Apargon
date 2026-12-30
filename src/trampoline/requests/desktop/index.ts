@@ -19,7 +19,7 @@ export function desktopRequests(papp: string, permissions: Permissions, receive:
 
   return {
     events: {
-      ...menuEvents(papp, openPapp, refreshMenus),
+      ...menuEvents(papp, permissions, openPapp, refreshMenus),
       tray: setTray,
       // Field by field, and only numbers: the next start hands the window to Electron, which would refuse anything else, and the file would never open again.
       bounds: ({ x, y, width, height }: Rectangle) => {

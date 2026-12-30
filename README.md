@@ -1,24 +1,18 @@
 # Apargon
 
-Create desktop apps with any AI, for macOS, Windows, and Linux.
+**Create UI for everything.**<br>
+**Stupidly easy.**
 
-1. Describe your app to any coding agent and ask for a papp (Personal App).
-2. Double-click the `.papp` file.
-3. Approve the permissions.
-4. It runs.
+Got a 6-line script? Slap a UI on it. Got 600 screenshots to sort? Build a whole desktop app just to smash delete faster, then trash the app ten minutes later. Paying 15 bucks a month for a `<textarea>` behind a login screen? Stop.
 
-Each app is a single HTML file on your disk, without a build step, accounts, or cloud services.
+1. Ask any AI for a `.papp` (Personal App).
+2. Double-click it.
+3. Click yes on the popup.
+4. Done. Desktop app on macOS, Windows, and Linux.
 
-Apargon works like a reverse browser: apps can read your local files, and stay offline unless you allow a site.
+One HTML file on your disk. No build step, no `node_modules` black hole, no accounts, no cloud. Want a button bigger and neon green? Edit the file, save, window reloads.
 
-With one file, you can have:
-
-- **Your own daily apps:** an email client locked to your mail server, a personal finance tracker over your bank exports with no internet at all, a Markdown notes app over a folder you own, or an order or inbox tracker.
-- **Native desktop tools:** a focus timer in the menu bar, a floating window on a global shortcut, or a folder organizer that runs at login and sends notifications.
-- **A desk for your scripts and agents:** drop a `.papp` file beside any folder of Markdown, data, or media to review drafts, play local renders, run `ffmpeg` or `git`, and write your decisions back to disk.
-- **Software for one afternoon:** a photo culler, or a side-by-side reviewer for a batch of files or AI rewrites. Use it until the folder is empty, then delete the file.
-
-Because every app is an HTML file on your disk, it's malleable software too: open it, change anything you want, save, and the window reloads.
+Apargon is a reverse browser: your app gets your local files and **zero internet** unless you allow a site. Crank out a finance app over your bank CSVs, buttons for `ffmpeg` or `git`, a notes app over a folder you own, a menu bar timer, a floating hotkey window, or an email client locked to your mail server. Nothing leaves your machine unless you say yes.
 
 ## Install
 
@@ -39,9 +33,9 @@ Installers for macOS (`.dmg`), Ubuntu 24.04 (`.deb`), and Windows (`.exe`) are o
 
 Double-click a `.papp` file to open it, or run `open notes.papp` (macOS) or `apargon notes.papp` (Linux).
 
-## Build with an agent
+## Teach your AI
 
-Apargon offers to install the agent skill ([`skills/papp/SKILL.md`](skills/papp/SKILL.md)) on first run. To install it manually:
+Apargon offers to install the agent skill ([`skills/papp/SKILL.md`](skills/papp/SKILL.md)) on first run. Or install it yourself:
 
 ```sh
 for dir in ~/.claude/skills/papp ~/.agents/skills/papp; do
@@ -50,7 +44,7 @@ for dir in ~/.claude/skills/papp ~/.agents/skills/papp; do
 done
 ```
 
-## Example
+## Yes, this is a whole app
 
 ```html
 <!doctype html>
@@ -68,16 +62,16 @@ done
 </script>
 ```
 
-## Capabilities
+## What it can do
 
-Without permission tags, a `.papp` file opens immediately. It can read your local disks, write to its own folder, open file pickers, store OS-sealed secrets, set a custom icon, native menus, and tray icon, print, and live-reload on save, with no network.
+With no permission tags, a `.papp` file opens right away. It reads your local disks, writes its own folder, opens file pickers, stores OS-sealed secrets, sets a custom icon, native menus, and tray icon, prints, and live-reloads on save. Still no network.
 
-`<meta>` tags in `<head>` unlock more, one capability at a time. One folder or one CLI tool doesn't give the app your other files or the internet.
+`<meta>` tags in `<head>` unlock more, one at a time. Allowing `git` or one folder doesn't hand over the rest of your disk or the internet.
 
-- **Window and desktop:** frameless, transparent, always-on-top, click-through, and screen-share-private windows, notifications, sound, global shortcuts, running in the background, and starting at login.
-- **Files, programs, and devices:** write access to specific folders, CLI tools (`git`, `ffmpeg`, scripts) running inside the same sandbox and network fence, Unix sockets, clipboard, camera, microphone, screen capture, location, cloud folders, USB, serial, HID, MIDI, and Bluetooth.
+- **Window & desktop:** frameless, transparent, always-on-top, click-through, and screen-share-private windows, notifications, sound, global shortcuts, background mode, and start at login.
+- **Files, tools & devices:** write access to specific folders, CLI tools (`git`, `ffmpeg`, scripts) in the same sandbox and network fence, Unix sockets, clipboard, camera, mic, screen capture, location, cloud folders, USB, serial, HID, MIDI, and Bluetooth.
 - **Network:** an exact `host:port` allowlist enforced by Apargon's proxy, plus a local or LAN HTTP server.
-- **No limits:** `papp-system` runs the `.papp` file as an unrestricted Node script in a window when you need what the sandbox can't do.
+- **No limits:** `papp-system` runs the `.papp` file as an unrestricted Node script in a window.
 
 ```html
 <meta name="papp-id"              content="4f2c9a1e-7b3d-4c58-9e21-0a6d8f3b5c77"> <!-- who it is, always -->
@@ -93,9 +87,9 @@ Without permission tags, a `.papp` file opens immediately. It can read your loca
 <meta name="papp-system">                                             <!-- everything: Node and the internet -->
 ```
 
-Any tag that lets data leave your computer, changes files outside the app's folder, watches you, or works with its window closed asks in a plain-English popup first. It asks again only when what it asks for changes, and you can revoke a yes at any time.
+Anything that sends data off your computer, edits files outside its own folder, watches you, or runs with its window closed asks in a plain-English popup first. It only asks again if what it asks for changes, and you can revoke any yes at any time.
 
 ## Docs
 
 - [`skills/papp/SKILL.md`](skills/papp/SKILL.md): full `<meta>` tag and `window.papp` API reference.
-- [`SECURITY.md`](SECURITY.md): security model, threat boundaries, and platform notes (macOS, Linux, and Windows).
+- [`SECURITY.md`](SECURITY.md): what Apargon enforces, threat boundaries, and platform notes (macOS, Linux, Windows).

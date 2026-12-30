@@ -310,8 +310,16 @@
       withDetail(span, file.detail);
     }
 
-    document.querySelector('main').hidden = !popup.lines.length;
-    intro.textContent = `If you open it, ${popup.name} can:`;
+    if (popup.readOnly) {
+      intro.textContent = popup.lines.length ? `${popup.name} can:` : 'Read your files and change its own folder. No network.';
+      tags.hidden = !popup.tags.length;
+      deny.textContent = 'OK';
+      allow.hidden = true;
+    } else {
+      document.querySelector('main').hidden = !popup.lines.length;
+      intro.textContent = `If you open it, ${popup.name} can:`;
+    }
+
     tagList.textContent = popup.tags.join('\n');
 
     // Lines come in heading order: a new heading starts a new list.

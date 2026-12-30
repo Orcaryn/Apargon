@@ -1,8 +1,9 @@
 import { pathToFileURL } from 'url';
+import type { Permissions } from '../../../permissions/tags/index.ts';
 import { tellTrampoline } from '../../channel/index.ts';
 
 // isPapp: whether a link leads to the .papp file itself. stayOnPapp: refuses a navigation that leaves it.
-export function navigation(papp: string, sites: string[]) {
+export function navigation(papp: string, permissions: Permissions) {
   const pappPath = decodeURIComponent(pathToFileURL(papp).pathname);
 
   const isPapp = (href: string) => {
@@ -30,9 +31,9 @@ export function navigation(papp: string, sites: string[]) {
 
     const { protocol, hostname, port } = new URL(event.url);
     const local = ['file:', 'about:', 'data:', 'blob:', 'chrome-extension:'].includes(protocol);
-    const inPappNet = ['http:', 'https:'].includes(protocol) && sites.includes(`${hostname}:${port || (protocol === 'https:' ? 443 : 80)}`);
+    const allowedSite = ['http:', 'https:'].includes(protocol) && (permissions.system || permissions.net.includes(`${hostname}:${port || (protocol === 'https:' ? 443 : 80)}`));
 
-    if (!local && !inPappNet) {
+    if (!local && !allowedSite) {
       event.preventDefault();
     }
   };

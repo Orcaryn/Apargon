@@ -3,12 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, suite, test } from 'node:test';
-import { describe } from '../../src/permissions/describe/index.ts';
 import { HOME } from '../../src/permissions/paths/index.ts';
 import { PERMISSIONS_PLATFORM } from '../../src/permissions/platform/index.ts';
 import { declaredPermissions, noPermissions } from '../../src/permissions/tags/index.ts';
 import { site } from '../../src/permissions/tags/site/index.ts';
 import { windowFeatures } from '../../src/permissions/window/index.ts';
+import { describe } from '../../src/trampoline/describe/index.ts';
 
 // How tags are read, and the popup line each one makes.
 const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'apargon-tags-')));

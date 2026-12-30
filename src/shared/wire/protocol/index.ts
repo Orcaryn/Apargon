@@ -50,6 +50,7 @@ export type Calls = {
 
 export type PappEvents = {
   open: string;
+  showPermissions: undefined;
   revoke: string[];
   automaticUpdates: boolean;
   pappIcon: string;

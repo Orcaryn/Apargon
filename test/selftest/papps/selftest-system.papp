@@ -30,6 +30,13 @@
       });
       result.papp_api = (await papp.readdir('.')).includes('selftest-system.papp');
       result.window_shape_set = (await papp.window({ shape: [] })).shape.length === 0;
+      result.web_frame = await new Promise((done) => {
+        const frame = document.createElement('iframe');
+        frame.src = 'http://localhost:47182/frame';
+        addEventListener('message', ({ data, source }) => source === frame.contentWindow && done(data.ownSite === true));
+        document.body.append(frame);
+        setTimeout(() => done('no page'), 5000);
+      });
       await finish('system');
     } catch (err) {
       await finish('system', err);

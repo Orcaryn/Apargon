@@ -31,7 +31,7 @@ function openLink(permissions: Permissions, href: string) {
 
   const port = url.port === '' ? (url.protocol === 'https:' ? '443' : '80') : url.port;
 
-  if (permissions.net.includes(`${url.hostname}:${port}`)) {
+  if (permissions.system || permissions.net.includes(`${url.hostname}:${port}`)) {
     void shell.openExternal(url.href);
   } else {
     console.error(`Apargon: a link to ${url.host} stays closed: it isn't in papp-net.`);

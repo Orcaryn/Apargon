@@ -1,10 +1,10 @@
 import { app } from 'electron';
 import fs from 'fs';
 import path from 'path';
-import { describe } from '../../../permissions/describe/index.ts';
 import { HOME } from '../../../permissions/paths/index.ts';
 import { declaredPermissions, type Permissions } from '../../../permissions/tags/index.ts';
 import { TEST_ALLOW } from '../../../shared/data/index.ts';
+import { describe, type Line } from '../../describe/index.ts';
 import { PROTECTED, TRAMPOLINE_PLATFORM } from '../../platform/index.ts';
 import { records } from '../../records/index.ts';
 import { ask } from '../ask/index.ts';
@@ -54,28 +54,39 @@ export async function approve(file: string): Promise<Approved | null> {
     asksMore ? 'It asks for more than when you said yes. The new lines are marked.'
     : asksLess ? 'It asks for less than when you said yes.'
     : null;
-  const downloadAddress = TRAMPOLINE_PLATFORM.downloadAddress(papp);
-  const site = downloadAddress === null ? null : (URL.parse(downloadAddress)?.hostname ?? '');
   // New lines first under each heading: a list shows six rows and scrolls the rest.
   const headings = lines.map(line => line.heading);
-  const popup = {
-    name: path.basename(papp),
-    folder: (path.dirname(papp) + path.sep).replace(HOME + path.sep, `~${path.sep}`),
-    source: site === null ? 'Made on this computer' : `Downloaded from ${site === '' ? 'another computer' : site}`,
-    downloaded: site !== null,
+  const request = {
     changed,
-    sameId: sameId.map(other => ({ name: path.basename(other), detail: other.startsWith(HOME + path.sep) ? `~${other.slice(HOME.length)}` : other })),
+    sameId,
     lines: lines
       .map((line, i) => ({ ...line, isNew: !linesBefore.includes(linesNow[i]) }))
       .sort((a, b) => headings.indexOf(a.heading) - headings.indexOf(b.heading) || Number(b.isNew) - Number(a.isNew)),
-    tags: permissions.tags,
   };
 
-  if (!TEST_ALLOW && !(await ask(path.join(app.getAppPath(), 'src/trampoline/dialogs/approval/html/popup.html'), popup))) {
+  if (!TEST_ALLOW && !(await showPermissions(papp, permissions, request))) {
     return null;
   } else if (lines.length) {
     records.change(papp, { approval: { lines } });
   }
 
   return { papp, permissions };
+}
+
+// The menu shows the running papp's permissions without asking again.
+export function showPermissions(papp: string, permissions: Permissions, request?: { changed: string | null; sameId: string[]; lines: (Line & { isNew: boolean })[] }) {
+  const downloadAddress = TRAMPOLINE_PLATFORM.downloadAddress(papp);
+  const site = downloadAddress === null ? null : (URL.parse(downloadAddress)?.hostname ?? '');
+
+  return ask(path.join(app.getAppPath(), 'src/trampoline/dialogs/approval/html/popup.html'), {
+    name: path.basename(papp),
+    folder: (path.dirname(papp) + path.sep).replace(HOME + path.sep, `~${path.sep}`),
+    source: site === null ? 'Made on this computer' : `Downloaded from ${site === '' ? 'another computer' : site}`,
+    downloaded: site !== null,
+    readOnly: request === undefined,
+    changed: request?.changed ?? null,
+    sameId: (request?.sameId ?? []).map(other => ({ name: path.basename(other), detail: other.startsWith(HOME + path.sep) ? `~${other.slice(HOME.length)}` : other })),
+    lines: request?.lines ?? describe(permissions),
+    tags: permissions.tags,
+  });
 }

@@ -1,6 +1,4 @@
-import { dialog, Menu, type BrowserWindow, type MenuItemConstructorOptions } from 'electron';
-import path from 'path';
-import type { Line } from '../../permissions/describe/index.ts';
+import { Menu, type BrowserWindow, type MenuItemConstructorOptions } from 'electron';
 import type { MenuState } from '../../shared/wire/protocol/index.ts';
 import { tellTrampoline } from '../channel/index.ts';
 import { PAPP_PLATFORM } from '../platform/index.ts';
@@ -8,11 +6,15 @@ import { PAPP_PLATFORM } from '../platform/index.ts';
 export type PappMenus = ReturnType<typeof installMenu>;
 
 // Apargon's menu, with the .papp file's own menus between View and Window once it sets them. The trampoline sends what it shows, at start and after each change.
-export function installMenu(papp: string, lines: Line[], state: MenuState) {
+export function installMenu(state: MenuState) {
   let pappMenus: MenuItemConstructorOptions[] = [];
   // The window that set the menus: only its reload or close takes them away.
   let menusFrom: BrowserWindow | null = null;
-  const install = () => Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(papp, lines, pappMenus, state)));
+
+  function install() {
+    const template = menuTemplate(pappMenus, state);
+    Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  }
 
   install();
 
@@ -36,7 +38,7 @@ export function installMenu(papp: string, lines: Line[], state: MenuState) {
   };
 }
 
-function menuTemplate(papp: string, lines: Line[], pappMenus: MenuItemConstructorOptions[], { approved, automaticUpdates }: MenuState): MenuItemConstructorOptions[] {
+function menuTemplate(pappMenus: MenuItemConstructorOptions[], { approved, automaticUpdates }: MenuState): MenuItemConstructorOptions[] {
   const appMenu: MenuItemConstructorOptions[] = PAPP_PLATFORM.appMenu ? [{ role: 'appMenu' }] : [];
 
   return [
@@ -49,16 +51,7 @@ function menuTemplate(papp: string, lines: Line[], pappMenus: MenuItemConstructo
     {
       label: 'Permissions',
       submenu: [
-        {
-          label: "What This File Can Do…",
-          click: () =>
-            dialog.showMessageBox({
-              type: 'info',
-              message: `${path.basename(papp)} can:`,
-              // As in the popup: each heading once, its lines under it.
-              detail: lines.length ? lines.flatMap((line, i) => (line.heading === null ? [line.text] : line.heading === lines[i - 1]?.heading ? [`  ${line.text}`] : [line.heading, `  ${line.text}`])).join('\n') : 'Read your files and change its own folder. No network.',
-            }),
-        },
+        { label: 'What This File Can Do…', click: () => tellTrampoline('showPermissions') },
         {
           label: 'Files You Said Yes To',
           submenu: approved.length ? approved.map(other => ({ label: `Revoke ${other}`, click: () => tellTrampoline('revoke', [other]) })) : [{ label: 'None', enabled: false }],

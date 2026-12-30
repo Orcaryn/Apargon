@@ -1,7 +1,7 @@
 import path from 'path';
-import { HOME } from '../paths/index.ts';
-import { PERMISSIONS_PLATFORM } from '../platform/index.ts';
-import type { Permissions, Use } from '../tags/index.ts';
+import { HOME } from '../../permissions/paths/index.ts';
+import { PERMISSIONS_PLATFORM } from '../../permissions/platform/index.ts';
+import type { Permissions, Use } from '../../permissions/tags/index.ts';
 
 // No Electron here: the Node tests load it.
 

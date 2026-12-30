@@ -1,16 +1,19 @@
 import { app, dialog } from 'electron';
 import fs from 'fs';
 import path from 'path';
+import type { Permissions } from '../../../../permissions/tags/index.ts';
 import { SECRETS_DATA } from '../../../../shared/data/index.ts';
 import type { EventHandlers, PappEvents } from '../../../../shared/wire/protocol/index.ts';
+import { showPermissions } from '../../../dialogs/approval/index.ts';
 import { offerSkill } from '../../../dialogs/skill/index.ts';
 import { TRAMPOLINE_PLATFORM } from '../../../platform/index.ts';
 import { menuState, records, settings } from '../../../records/index.ts';
 
 // What the items of Apargon's menu ask for. refreshMenus: sends every running .papp file's menu what is on disk now.
-export function menuEvents(papp: string, openPapp: (file: string) => void, refreshMenus: () => void): Pick<EventHandlers<PappEvents>, 'open' | 'revoke' | 'automaticUpdates' | 'installSkill'> {
+export function menuEvents(papp: string, permissions: Permissions, openPapp: (file: string) => void, refreshMenus: () => void): Pick<EventHandlers<PappEvents>, 'open' | 'showPermissions' | 'revoke' | 'automaticUpdates' | 'installSkill'> {
   return {
     open: openPapp,
+    showPermissions: () => showPermissions(papp, permissions),
     // Only approved files, as the menu lists them. Forgetting another file takes its secrets too, so the user confirms.
     revoke: papps => {
       const { approved } = menuState();
